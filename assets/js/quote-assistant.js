@@ -1684,20 +1684,51 @@ function initQuoteAssistant(formContainer = document) {
       if (typeof lucide !== "undefined") lucide.createIcons({ root: btnGetEstimate.parentElement });
     }
     try {
-      const persisted = await persistQuoteRequest();
-      quoteDraft = {
-        captured: true,
-        pricing: persisted.pricing,
-        quote_id: persisted.id
-      };
-      if (typeof window.saveQuoteSession === "function") {
-        window.saveQuoteSession({
-          ...persisted.payload,
-          quote_id: persisted.id,
-          estimated_total: persisted.pricing.total,
+      const savePromise = persistQuoteRequest();
+      const SAVE_TIMEOUT = Symbol("save-timeout");
+      const outcome = await Promise.race([
+        savePromise,
+        new Promise((resolve) => setTimeout(() => resolve(SAVE_TIMEOUT), 10000))
+      ]);
+      if (outcome === SAVE_TIMEOUT) {
+        // Weak signal: show the locally computed price now and keep saving
+        // in the background; attach the quote id once the save finishes.
+        const slow = buildSubmissionPayload(form, table);
+        persistedQuoteId = null;
+        quoteDraft = { captured: true, pricing: slow.pricing, quote_id: null };
+        const slowSession = {
+          ...slow.payload,
+          estimated_total: slow.pricing.total,
           travel_fee: 0,
           size_input_mode: getSizeInputMode(form)
-        });
+        };
+        if (typeof window.saveQuoteSession === "function") {
+          window.saveQuoteSession({ ...slowSession, quote_id: null });
+        }
+        savePromise.then((persisted) => {
+          if (!persisted || !persisted.id) return;
+          persistedQuoteId = persisted.id;
+          if (quoteDraft) quoteDraft.quote_id = persisted.id;
+          if (typeof window.saveQuoteSession === "function") {
+            window.saveQuoteSession({ ...slowSession, quote_id: persisted.id });
+          }
+        }).catch((e) => console.error("Background quote save failed:", e));
+      } else {
+        const persisted = outcome;
+        quoteDraft = {
+          captured: true,
+          pricing: persisted.pricing,
+          quote_id: persisted.id
+        };
+        if (typeof window.saveQuoteSession === "function") {
+          window.saveQuoteSession({
+            ...persisted.payload,
+            quote_id: persisted.id,
+            estimated_total: persisted.pricing.total,
+            travel_fee: 0,
+            size_input_mode: getSizeInputMode(form)
+          });
+        }
       }
     } catch (err) {
       console.error("Estimate capture failed, falling back to a locally computed estimate:", err);
