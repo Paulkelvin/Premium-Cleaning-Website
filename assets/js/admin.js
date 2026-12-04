@@ -1057,6 +1057,31 @@ async function fetchTable(table) {
   return response.json();
 }
 
+async function loadEmailHealth() {
+  const banner = document.querySelector("[data-email-health]");
+  if (!banner || !adminHasSupabase) return;
+  try {
+    const response = await fetchWithTimeout(
+      `${adminConfig.supabaseUrl}/rest/v1/email_health?id=eq.1&select=*`,
+      { headers: getAdminHeaders() }
+    );
+    if (!response.ok) return;
+    const [row] = await response.json();
+    const failing = Boolean(row && Number(row.failures_since_success) > 0 && row.last_failure_at);
+    banner.hidden = !failing;
+    const detail = banner.querySelector("[data-email-health-detail]");
+    if (failing && detail) {
+      const since = new Date(row.last_failure_at).toLocaleString("en-US", {
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+      });
+      detail.textContent = `Last failure: ${since}.`;
+    }
+    if (failing && typeof lucide !== "undefined") lucide.createIcons({ root: banner });
+  } catch (_err) {
+    /* the banner is a convenience; never block the dashboard */
+  }
+}
+
 async function updateStatus(table, id, status) {
   if (!adminHasSupabase) {
     const key = localTables[table];
@@ -1468,6 +1493,7 @@ async function initDashboard() {
       dashboardCache = Object.fromEntries(entries);
 
       renderAllTables();
+      loadEmailHealth();
 
       const all = TABLES.flatMap((table) =>
         dashboardCache[table].map((row) => ({ table, ...row }))

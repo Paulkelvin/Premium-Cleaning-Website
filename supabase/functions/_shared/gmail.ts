@@ -119,7 +119,7 @@ export async function getGoogleAccessToken() {
   return String(body.access_token);
 }
 
-export async function sendGmailEmail(options: {
+async function sendGmailEmailRaw(options: {
   to: string;
   subject: string;
   html: string;
@@ -162,4 +162,29 @@ export async function sendGmailEmail(options: {
     throw new Error(detail);
   }
   return body;
+}
+
+async function recordEmailResult(ok: boolean, error?: string) {
+  try {
+    const client = serviceRoleClient();
+    if (client) await client.rpc("record_email_result", { p_ok: ok, p_error: error ?? null });
+  } catch (_err) {
+    // Health tracking must never break email sending.
+  }
+}
+
+export async function sendGmailEmail(options: {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+}) {
+  try {
+    const result = await sendGmailEmailRaw(options);
+    await recordEmailResult(true);
+    return result;
+  } catch (err) {
+    await recordEmailResult(false, err instanceof Error ? err.message : String(err));
+    throw err;
+  }
 }

@@ -14099,3 +14099,20 @@ html {
 .pay-booking-card .form-state {
   margin: 0;
 }
+
+.admin-email-alert {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.admin-email-alert[hidden] { display: none; }
+.admin-email-alert svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; }
+.admin-email-alert strong { display: block; }

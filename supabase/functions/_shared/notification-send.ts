@@ -89,8 +89,14 @@ export async function sendLeadNotifications(table: string, record: LeadRecord) {
   const customerEmailContent = buildCustomerLeadEmail(table, record);
 
   const sentTo: string[] = [];
+  let adminError: Error | null = null;
   if (adminEmails.length) {
-    sentTo.push(...await sendMany(adminEmails, adminEmail.subject, adminEmail.html));
+    // A failed owner alert must never stop the customer's own email.
+    try {
+      sentTo.push(...await sendMany(adminEmails, adminEmail.subject, adminEmail.html));
+    } catch (err) {
+      adminError = err instanceof Error ? err : new Error(String(err));
+    }
   }
   // Customers are not emailed the moment a quote is created: if they book they
   // only get the booking email; if not, quote-reminders sends the quote ~1 hour
@@ -113,6 +119,7 @@ export async function sendLeadNotifications(table: string, record: LeadRecord) {
     }
   }
 
+  if (adminError && sentTo.length === 0) throw adminError;
   return { ok: true, sent_to: sentTo };
 }
 
@@ -128,8 +135,13 @@ export async function sendPaymentNotifications(record: LeadRecord) {
   const customerEmailContent = buildCustomerPaymentEmail(record);
 
   const sentTo: string[] = [];
+  let adminError: Error | null = null;
   if (adminEmails.length) {
-    sentTo.push(...await sendMany(adminEmails, adminEmail.subject, adminEmail.html));
+    try {
+      sentTo.push(...await sendMany(adminEmails, adminEmail.subject, adminEmail.html));
+    } catch (err) {
+      adminError = err instanceof Error ? err : new Error(String(err));
+    }
   }
   if (customerEmail && isValidRecipient(customerEmail)) {
     try {
@@ -148,5 +160,6 @@ export async function sendPaymentNotifications(record: LeadRecord) {
     }
   }
 
+  if (adminError && sentTo.length === 0) throw adminError;
   return { ok: true, sent_to: sentTo };
 }
