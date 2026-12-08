@@ -368,8 +368,17 @@ async function sync(client: ReturnType<typeof db>) {
     return { ok: true, ...summary };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Sync failed";
-    await saveConfig(client, { last_sync_at: new Date().toISOString(), last_sync_error: message, last_sync_summary: summary });
-    if (!config.last_sync_error) await alertSyncFailure(client, message);
+    // One failed check is usually a brief network blip, so only warn the owners
+    // after 3 failures in a row (about 15 minutes). The count lives in the summary
+    // and resets on the next successful sync.
+    const previous = Number((config.last_sync_summary as Record<string, unknown> | null)?.fail_streak) || 0;
+    const streak = previous + 1;
+    await saveConfig(client, {
+      last_sync_at: new Date().toISOString(),
+      last_sync_error: message,
+      last_sync_summary: { ...summary, fail_streak: streak },
+    });
+    if (streak === 3) await alertSyncFailure(client, message);
     throw err;
   }
 }

@@ -52,10 +52,12 @@
     }
     const s = status.last_sync_summary || {};
     const account = status.account_email ? ` to <strong>${status.account_email.replace(/</g, "&lt;")}</strong>` : "";
-    statusEl.innerHTML = status.last_sync_error
+    // A single failed check is normally a brief network blip; only warn after 3 in a row.
+    const failing = Boolean(status.last_sync_error) && (Number(s.fail_streak) || 0) >= 3;
+    statusEl.innerHTML = failing
       ? `<strong>Connected${account}, but the last sync failed:</strong> ${String(status.last_sync_error).replace(/</g, "&lt;")}`
       : `<strong>Connected${account}.</strong> Last synced ${when(status.last_sync_at)} · ${Number(s.busy) || 0} busy time(s) in the calendar.`;
-    connectBtn.hidden = !status.last_sync_error;
+    connectBtn.hidden = !failing;
     connectBtn.innerHTML = '<i data-lucide="link"></i> Reconnect';
     syncBtn.hidden = false;
     disconnectBtn.hidden = false;
