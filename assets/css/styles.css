@@ -14116,3 +14116,12 @@ html {
 .admin-email-alert[hidden] { display: none; }
 .admin-email-alert svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; }
 .admin-email-alert strong { display: block; }
+
+.password-wrap { position: relative; display: block; }
+.password-wrap input { width: 100%; padding-right: 44px !important; box-sizing: border-box; }
+.password-toggle {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; background: transparent; color: #64748b; border-radius: 8px; cursor: pointer;
+}
+.password-toggle:hover, .password-toggle:focus-visible { color: #0f172a; background: rgba(15, 23, 42, 0.06); outline: none; }
