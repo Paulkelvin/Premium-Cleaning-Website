@@ -351,19 +351,13 @@ function applyAboutOrigin(page) {
     text(heading.querySelector("h2"), section.title);
   }
 
-  const copyRoot = sectionRoot.querySelector(".split > div:first-child");
+  const copyRoot = sectionRoot.querySelector(".about-story-origin-inner > div:first-child, .split > div:first-child");
   if (copyRoot && section.body) {
     const paragraphs = String(section.body).split(/\n+/).filter(Boolean);
-    const staticPs = [...copyRoot.querySelectorAll("p")];
+    const staticPs = [...copyRoot.querySelectorAll(":scope > p")];
     paragraphs.forEach((paragraph, index) => {
       if (staticPs[index]) text(staticPs[index], paragraph);
     });
-  }
-
-  const founderImg = sectionRoot.querySelector("[data-about-founder-photo]");
-  if (founderImg && section.imageUrl) {
-    attr(founderImg, "src", section.imageUrl);
-    attr(founderImg, "alt", section.title ? `${section.title} portrait` : "Founder portrait");
   }
 }
 

@@ -107,6 +107,69 @@ window.SERVICE_AREAS = [
     zipPrefixes: ["20608", "20613", "20715", "20716", "20720", "20721", "20769", "20772", "20774"],
     tier: "primary",
     travelFee: 0
+  },
+  {
+    name: "Anne Arundel County",
+    cities: [
+      "Annapolis, MD",
+      "Edgewater, MD",
+      "Lothian, MD",
+      "Deale, MD",
+      "Davidsonville, MD",
+      "Crofton, MD",
+      "Odenton, MD"
+    ],
+    aliases: [
+      "anne arundel county",
+      "anne arundel co",
+      "anne arundel",
+      "southern anne arundel county",
+      "annapolis",
+      "edgewater",
+      "lothian",
+      "deale",
+      "davidsonville",
+      "crofton",
+      "odenton",
+      "severna park",
+      "gambrills",
+      "pasadena",
+      "glen burnie"
+    ],
+    zips: ["20711", "20733", "20751", "20758", "20764", "20778", "20779", "21035", "21037", "21054", "21060", "21061", "21108", "21113", "21114", "21122", "21144", "21146", "21401", "21403", "21409"],
+    zipPrefixes: ["21401", "21403", "21409", "21035", "21037", "21113", "21114", "20711", "20751"],
+    tier: "extended",
+    travelFee: 20
+  },
+  {
+    name: "Washington, DC",
+    cities: [
+      "Capitol Hill, DC",
+      "Navy Yard, DC",
+      "Georgetown, DC",
+      "Dupont Circle, DC",
+      "Shaw, DC",
+      "Adams Morgan, DC",
+      "Southwest Waterfront, DC"
+    ],
+    aliases: [
+      "washington dc",
+      "washington, dc",
+      "washington d.c.",
+      "district of columbia",
+      "dc",
+      "capitol hill",
+      "navy yard",
+      "georgetown",
+      "dupont circle",
+      "shaw",
+      "adams morgan",
+      "southwest waterfront"
+    ],
+    zips: ["20001", "20002", "20003", "20004", "20005", "20006", "20007", "20008", "20009", "20010", "20011", "20012", "20015", "20016", "20017", "20018", "20019", "20020", "20024", "20032", "20036", "20037"],
+    zipPrefixes: ["200"],
+    tier: "extended",
+    travelFee: 20
   }
 ];
 
@@ -116,7 +179,7 @@ window.SERVICE_AREA_TOWN_NOTICE = {
   title: "Don't see your town listed?",
   lead: "Contact us!",
   body:
-    "We proudly serve Southern Maryland and surrounding communities throughout St. Mary's, Charles, Calvert, and Prince George's counties.",
+    "We proudly serve Southern Maryland and surrounding communities throughout St. Mary's, Charles, Calvert, Prince George's, Anne Arundel counties, and Washington, DC.",
   contactHref: "/contact"
 };
 

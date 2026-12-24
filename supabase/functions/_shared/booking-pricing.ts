@@ -40,6 +40,7 @@ const AREA_FEE_RULES: Record<string, number> = {
   "calvert county": 0,
   "prince george's county": 0,
   "prince georges county": 0,
+  "anne arundel county": 20,
   "southern anne arundel county": 20,
   "washington, dc": 20,
   "washington dc": 20,

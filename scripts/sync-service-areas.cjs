@@ -15,6 +15,8 @@ const EXPECTED_IDS = new Set([
   'area-st-marys',
   'area-calvert',
   'area-prince-georges',
+  'area-anne-arundel',
+  'area-washington-dc',
 ])
 
 function loadServiceAreas() {

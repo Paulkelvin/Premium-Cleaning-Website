@@ -27,6 +27,8 @@ const SERVICE_AREA_ZIPS: Record<string, string[]> = {
   "St. Mary's County": ["20609", "20619", "20622", "20636", "20650", "20653", "20659"],
   "Calvert County": ["20639", "20657", "20678", "20688", "20714", "20732", "20754"],
   "Prince George's County": ["20608", "20613", "20715", "20716", "20720", "20721", "20769", "20772", "20774"],
+  "Anne Arundel County": ["20711", "20733", "20751", "20758", "20764", "20778", "20779", "21035", "21037", "21054", "21060", "21061", "21108", "21113", "21114", "21122", "21144", "21146", "21401", "21403", "21409"],
+  "Washington, DC": ["20001", "20002", "20003", "20004", "20005", "20006", "20007", "20008", "20009", "20010", "20011", "20012", "20015", "20016", "20017", "20018", "20019", "20020", "20024", "20032", "20036", "20037"],
 };
 
 const SERVICE_AREA_KEYWORDS: Record<string, string[]> = {
@@ -34,6 +36,8 @@ const SERVICE_AREA_KEYWORDS: Record<string, string[]> = {
   "St. Mary's County": ["st. mary's county", "st marys county", "mechanicsville", "leonardtown", "lexington park", "charlotte hall", "hollywood", "california", "avenue"],
   "Calvert County": ["calvert county", "dunkirk", "huntingtown", "prince frederick", "chesapeake beach", "north beach", "solomons", "lusby"],
   "Prince George's County": ["prince george's county", "prince georges county", "pg county", "bowie", "upper marlboro", "brandywine", "aquasco", "mitchellville", "woodmore", "glenn dale"],
+  "Anne Arundel County": ["anne arundel county", "anne arundel", "annapolis", "edgewater", "lothian", "deale", "davidsonville", "crofton", "odenton"],
+  "Washington, DC": ["washington, dc", "washington dc", "district of columbia", "capitol hill", "navy yard", "georgetown", "dupont circle", "adams morgan"],
 };
 
 function inferServiceAreaFromAddress(raw: string): string {

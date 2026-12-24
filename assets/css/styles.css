@@ -252,6 +252,11 @@ h3 {
   background: linear-gradient(145deg, #e8eef8 0%, #f4f6fb 100%);
 }
 
+.about-story-origin-inner {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
 .about-story-origin .image-frame.frame-apparel {
   --apparel-shape-size: min(100%, 280px);
   width: var(--apparel-shape-size);
@@ -298,7 +303,12 @@ h3 {
     aspect-ratio: 1 / 1;
   }
 
-  .about-story-origin .image-frame.frame-apparel {
+  .about-story-origin-inner {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.about-story-origin .image-frame.frame-apparel {
     --apparel-shape-size: min(100%, 220px);
     max-width: 220px;
   }
@@ -5580,7 +5590,12 @@ html:not(.js) .fade-in-right {
     min-height: 320px;
   }
 
-  .about-story-origin .image-frame.frame-apparel {
+  .about-story-origin-inner {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.about-story-origin .image-frame.frame-apparel {
     min-height: 0;
   }
 }

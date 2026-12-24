@@ -1,18 +1,20 @@
 window.CLEANCO_CONFIG = {
   businessName: "RS Cleaning Collective",
   // Update phone in Sanity siteSettings when the client provides their real number.
-  phone: "240-823-4466",
+  phone: "202-262-6379",
   email: "ryann@rslegalcollective.com",
   facebookUrl: "https://web.facebook.com/profile.php?id=61569210390047",
   instagramUrl: "https://www.instagram.com/rscleaningcollective/",
   address: "Mechanicsville, MD",
   locationLabel: "Southern Maryland",
-  serviceArea: "Charles County, St. Mary's County, Calvert County, and Prince George's County",
+  serviceArea: "Charles County, St. Mary's County, Calvert County, Prince George's County, Anne Arundel County, and Washington, DC",
   serviceAreas: [
     "Charles County",
     "St. Mary's County",
     "Calvert County",
-    "Prince George's County"
+    "Prince George's County",
+    "Anne Arundel County",
+    "Washington, DC"
   ],
   supabaseUrl: "https://hbacogyhftngwoxenttv.supabase.co",
   supabaseAnonKey: "sb_publishable_jCivAQateqBu5rCK1IbmbQ_zNB4E39g",

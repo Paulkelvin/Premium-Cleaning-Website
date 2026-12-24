@@ -1,5 +1,5 @@
 // Phone number shown in customer emails (same number as the website).
-export const CONTACT_PHONE = "240-823-4466";
+export const CONTACT_PHONE = "202-262-6379";
 
 // Customer-facing links always use the canonical site (not SITE_URL, which
 // may still point at the retired workers.dev address).
