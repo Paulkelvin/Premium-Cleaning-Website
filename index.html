@@ -148,6 +148,7 @@
   }
   </script>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/revamp-v2.css">
   <script src="https://unpkg.com/lucide@0.469.0"></script>
 </head>
 <body data-sanity-page="home">
@@ -167,29 +168,38 @@
     </div>
   </header>
 
-  <main style="position: relative; overflow: hidden;">
-    <div class="bg-blob bg-blob-blue"></div>
-    <div class="bg-blob bg-blob-gold"></div>
-    <section class="hero hero--backdrop">
-      <div class="hero-bg" aria-hidden="true">
-        <img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1800&q=85" alt="">
-      </div>
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="section-inner hero-content-wrap">
-        <div class="hero-content">
-          <h1>Your Space, Perfectly Clean.</h1>
-          <p class="hero-lead">Get your cleaning estimate in minutes — transparent pricing for Southern Maryland homes and businesses.</p>
+  <main style="position: relative; overflow: clip;">
+    <section class="hero hero--v2">
+      <div class="section-inner hero-v2-grid">
+        <div class="hero-v2-copy">
+          <p class="hero-v2-pill"><i data-lucide="sparkles"></i> Southern Maryland &amp; Washington, DC</p>
+          <h1>Your Space, <span class="hero-accent">Perfectly Clean.</span></h1>
+          <p class="hero-lead">Get your cleaning estimate in minutes — transparent pricing for Southern Maryland and Washington, DC homes and businesses.</p>
           <p class="site-promo site-promo--hero" role="note">
             <span class="site-promo-badge">First-time offer</span>
             <span>15% off your initial cleaning</span>
           </p>
           <div class="hero-actions">
-            <a class="button secondary" href="/quote">Get estimate in minutes <i data-lucide="arrow-right"></i></a>
+            <a class="button" href="/quote">Get estimate in minutes <i data-lucide="arrow-right"></i></a>
             <a class="button ghost" href="/contact?inquiry=consultation">Schedule a call <i data-lucide="phone"></i></a>
           </div>
           <div class="hero-strip" aria-label="Trust indicators">
             <div><strong>4.9/5</strong><span>Average client rating</span></div>
             <div><strong>Insured</strong><span>Professional standards</span></div>
+            <div><strong>6 Areas</strong><span>Southern MD &amp; DC</span></div>
+          </div>
+        </div>
+        <div class="hero-v2-visual">
+          <div class="hero-v2-photo-frame hero-bg">
+            <img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1600&q=85" alt="Sunlit spotless living room and kitchen cleaned by RS Cleaning Collective" width="1200" height="825" fetchpriority="high" decoding="async">
+            <span class="hero-v2-location-tag">Southern MD &amp; DC</span>
+          </div>
+          <div class="hero-v2-float-card">
+            <span class="hero-v2-float-icon"><i data-lucide="sparkles"></i></span>
+            <div>
+              <strong>15% Off First Clean</strong>
+              <span>Insured &amp; local team</span>
+            </div>
           </div>
         </div>
       </div>
@@ -284,7 +294,8 @@
             </div>
           </article>
           
-          <article class="card service-card-horizontal fade-in-up" style="--delay: 0.2s;">
+          <article class="card service-card-horizontal is-featured fade-in-up" style="--delay: 0.2s;">
+            <span class="service-featured-pill">Most Popular</span>
             <div class="service-image-wrap">
               <span class="service-badge">Best for Resets</span>
               <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80" alt="Freshly cleaned bathroom">
@@ -650,24 +661,16 @@
       </div>
     </section>
 
-    <section class="band geo-accent-band">
-      <div class="geo-slab home-deco-float" aria-hidden="true" style="top: 20%; right: 10%; transform: rotate(14deg);"></div>
-      <div class="geo-wedge home-deco-float home-deco-float--slow" aria-hidden="true" style="bottom: 18%; left: 5%; transform: rotate(-28deg);"></div>
-      <div class="section-inner split">
-        <div class="fade-in-left">
-          <p class="eyebrow">Ready when you are</p>
-          <h2>Your cleaner space is two minutes away.</h2>
-          <p style="margin-bottom: 24px;">Get a transparent estimate first — then pick a time that works. Families and businesses across our service areas already did.</p>
-          <div class="cta-row">
-            <a class="button secondary" href="/quote">Get a quote <i data-lucide="arrow-right"></i></a>
-            <a class="button ghost" href="/contact?inquiry=consultation">Schedule a call <i data-lucide="phone"></i></a>
-          </div>
-        </div>
-        <div class="fade-in-right">
-          <img src="https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=700&q=85" alt="Ready to help" style="border-radius: 24px; max-height: 300px; object-fit: cover; width: 100%; box-shadow: 0 16px 40px rgba(11,17,15,0.1);">
+    <section class="v2-final-cta-band">
+      <div class="section-inner">
+        <p class="eyebrow">Ready when you are</p>
+        <h2>Your cleaner space is two minutes away.</h2>
+        <p>Get a transparent estimate first — then pick a time that works. Families and businesses across Southern Maryland and Washington, DC already did.</p>
+        <div class="cta-row">
+          <a class="button gold" href="/quote">Get Your Estimate <i data-lucide="arrow-right"></i></a>
+          <a class="button ghost" href="/contact?inquiry=consultation">Schedule a Call <i data-lucide="phone"></i></a>
         </div>
       </div>
-      <div class="geo-circle geo-circle--bold geo-circle--right" aria-hidden="true"></div>
     </section>
   </main>
 
