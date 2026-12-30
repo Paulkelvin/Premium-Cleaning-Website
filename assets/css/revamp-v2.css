@@ -839,18 +839,27 @@ section.v2-surface-white,
    SERVICES — BALANCED 3-COLUMN GRID WITH FEATURED GOLD CARD
    ========================================================================== */
 .services-editorial-section .services-editorial-split {
-  display: block;
+  display: block !important;
 }
 
 .services-editorial-section .services-left-col {
-  text-align: center;
-  max-width: 100%;
-  margin: 0 auto 44px;
-  position: static;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto 44px !important;
+  position: static !important;
 }
 
 .services-editorial-section .heading-underline-gradient {
-  text-align: center;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .services-editorial-section .heading-underline-gradient::after,
@@ -859,9 +868,15 @@ section.v2-surface-white,
   content: none !important;
 }
 
+.services-editorial-section .heading-underline-gradient .eyebrow {
+  justify-content: center !important;
+  margin-inline: auto !important;
+}
+
 .services-editorial-section .heading-underline-gradient h2 {
-  font-size: clamp(1.55rem, 2.35vw, 2.25rem);
-  margin-bottom: 12px;
+  font-size: clamp(1.55rem, 2.35vw, 2.25rem) !important;
+  text-align: center !important;
+  margin: 0 auto 12px !important;
 }
 
 @media (min-width: 1180px) {
@@ -871,8 +886,14 @@ section.v2-surface-white,
 }
 
 .services-editorial-section .heading-underline-gradient p:not(.eyebrow) {
-  max-width: 58ch;
-  margin: 0 auto 14px;
+  text-align: center !important;
+  max-width: 58ch !important;
+  margin: 0 auto 14px !important;
+}
+
+.services-editorial-section .services-left-col .text-link {
+  justify-content: center !important;
+  margin-inline: auto !important;
 }
 
 .services-editorial-section .services-right-col {
@@ -1040,28 +1061,28 @@ section.v2-surface-white,
   border-radius: 9999px;
   font-size: 0.88rem;
   font-weight: 600;
-  background: var(--v2-white);
-  color: var(--v2-navy);
-  border: 1.5px solid var(--v2-border-strong);
+  background: var(--v2-white) !important;
+  color: var(--v2-navy) !important;
+  border: 1.5px solid var(--v2-border-strong) !important;
   transition: all 0.25s var(--v2-ease);
 }
 
 .services-editorial-section .service-card-actions .tag:hover {
-  border-color: var(--v2-royal);
-  color: var(--v2-royal);
-  background: var(--v2-sky-soft);
+  background: var(--v2-navy) !important;
+  color: var(--v2-white) !important;
+  border-color: var(--v2-navy) !important;
 }
 
 .services-editorial-section .service-card-actions .tag--cta {
-  background: var(--v2-royal);
-  color: var(--v2-white);
-  border-color: var(--v2-royal);
+  background: var(--v2-royal) !important;
+  color: var(--v2-white) !important;
+  border-color: var(--v2-royal) !important;
 }
 
 .services-editorial-section .service-card-actions .tag--cta:hover {
-  background: var(--v2-royal-hover);
-  color: var(--v2-white);
-  border-color: var(--v2-royal-hover);
+  background: var(--v2-royal-hover) !important;
+  color: var(--v2-white) !important;
+  border-color: var(--v2-royal-hover) !important;
 }
 
 /* ==========================================================================
