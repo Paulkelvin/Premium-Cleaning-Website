@@ -775,7 +775,6 @@ p {
    ALTERNATING SURFACES & ROUNDED SECTION CAPS
    ========================================================================== */
 section.v2-surface-sky,
-.why-choose-us-band,
 .reviews-section,
 .faq-section-wrapper {
   background: var(--v2-sky) !important;
@@ -784,13 +783,56 @@ section.v2-surface-sky,
   padding: 96px 0;
 }
 
+/* Why Choose Us: compact, fits cleanly in a single desktop viewport */
+.why-choose-us-band {
+  background: var(--v2-sky) !important;
+  border-radius: 36px 36px 0 0;
+  position: relative;
+  padding: 56px 0 !important;
+}
+
+.why-choose-us-split {
+  align-items: center !important;
+  gap: clamp(32px, 4vw, 60px) !important;
+}
+
+.why-choose-us-image-wrap {
+  overflow: visible !important;
+  width: 100%;
+}
+
+.why-choose-us-img {
+  width: 100% !important;
+  max-width: 520px !important;
+  height: 430px !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 22px !important;
+  box-shadow: 0 14px 36px -10px rgba(11, 30, 61, 0.14) !important;
+}
+
+.why-choose-us-split .heading-tag-split h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  margin-bottom: 18px;
+}
+
+.why-choose-us-split .premium-features {
+  display: grid;
+  gap: 12px !important;
+  margin-bottom: 18px !important;
+}
+
+.why-choose-us-split .premium-features .feature-row {
+  padding: 12px 16px !important;
+}
+
 section.v2-surface-white,
 .services-editorial-section,
 .v2-gallery-section,
 .v2-about-section,
 .home-areas-section {
   background: var(--v2-white) !important;
-  padding: 96px 0;
+  padding: 80px 0;
 }
 
 /* ==========================================================================
@@ -802,8 +844,8 @@ section.v2-surface-white,
 
 .services-editorial-section .services-left-col {
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 48px;
+  max-width: 100%;
+  margin: 0 auto 44px;
   position: static;
 }
 
@@ -813,18 +855,24 @@ section.v2-surface-white,
 
 .services-editorial-section .heading-underline-gradient::after,
 .services-editorial-section .heading-underline-gradient h2::after {
-  margin-inline: auto !important;
-  left: auto !important;
-  right: auto !important;
+  display: none !important;
+  content: none !important;
 }
 
 .services-editorial-section .heading-underline-gradient h2 {
-  margin-bottom: 14px;
+  font-size: clamp(1.55rem, 2.35vw, 2.25rem);
+  margin-bottom: 12px;
+}
+
+@media (min-width: 1180px) {
+  .services-editorial-section .heading-underline-gradient h2 {
+    white-space: nowrap;
+  }
 }
 
 .services-editorial-section .heading-underline-gradient p:not(.eyebrow) {
-  max-width: 56ch;
-  margin: 0 auto 18px;
+  max-width: 58ch;
+  margin: 0 auto 14px;
 }
 
 .services-editorial-section .services-right-col {
@@ -843,13 +891,21 @@ section.v2-surface-white,
   overflow: visible;
   padding: 0;
   box-shadow: var(--v2-shadow-card);
-  transition: transform 0.3s var(--v2-ease), box-shadow 0.3s var(--v2-ease), border-color 0.3s var(--v2-ease);
+  transition: transform 0.28s var(--v2-ease), box-shadow 0.28s var(--v2-ease), border-color 0.28s var(--v2-ease);
   position: relative;
+}
+
+/* Remove legacy sticky vertical blue bar on hover */
+.services-editorial-section .service-card-horizontal::before,
+.services-editorial-section .service-card-horizontal:hover::before {
+  display: none !important;
+  content: none !important;
 }
 
 .services-editorial-section .service-card-horizontal:hover {
   transform: translateY(-4px);
   box-shadow: var(--v2-shadow-card-hover);
+  border-color: var(--v2-royal);
 }
 
 .services-editorial-section .service-card-horizontal.is-featured {
@@ -1093,6 +1149,21 @@ section.v2-surface-white,
 body[data-sanity-page="home"] [data-gallery-list] {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 28px !important;
+}
+
+/* Better Before & After framing & alignment (4:3 matches camera photos better than 16:10) */
+.gallery-slider .slider-container {
+  aspect-ratio: 4 / 3 !important;
+  border-radius: 16px;
+  border: 1px solid var(--v2-border);
+}
+
+.gallery-slider .slider-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  transform: translateZ(0);
 }
 
 /* Pay-now band & footer align to full 1360px grid */
@@ -1356,16 +1427,32 @@ body[data-sanity-page="home"] [data-gallery-list] {
     bottom: 12px;
   }
 
+  .why-choose-us-band {
+    padding: 48px 0 !important;
+  }
+
+  .why-choose-us-image-wrap {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .why-choose-us-img {
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px -8px rgba(11, 30, 61, 0.12) !important;
+  }
+
   section.v2-surface-sky,
   .services-editorial-section,
   .reviews-section,
   .faq-section-wrapper,
   section.v2-surface-white,
-  .why-choose-us-band,
   .v2-gallery-section,
   .v2-about-section,
   .home-areas-section {
-    padding: 60px 0;
+    padding: 56px 0;
   }
 
   .v2-final-cta-band {
