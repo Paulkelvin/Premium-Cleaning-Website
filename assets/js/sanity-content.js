@@ -434,10 +434,21 @@ function applyQuoteStudioHero(pages) {
 function applyHome(home) {
   if (!home || document.body.dataset.sanityPage !== "home") return;
   applySeoTitle(home.seoTitle);
-  text(document.querySelector(".hero h1"), home.heroTitle);
+  const heroH1 = document.querySelector(".hero h1");
+  if (heroH1 && home.heroTitle) {
+    const titleStr = String(home.heroTitle).trim();
+    const commaIdx = titleStr.indexOf(",");
+    if (heroH1.closest(".hero--v2") && commaIdx > 0 && commaIdx < titleStr.length - 2) {
+      const lead = escapeHtml(titleStr.slice(0, commaIdx + 1));
+      const accent = escapeHtml(titleStr.slice(commaIdx + 1).trim());
+      heroH1.innerHTML = `${lead} <span class="hero-accent">${accent}</span>`;
+    } else {
+      text(heroH1, titleStr);
+    }
+  }
   text(document.querySelector(".hero .hero-lead"), home.heroCopy);
 
-  const heroImage = document.querySelector(".hero-bg img, .hero-image img, .hero img");
+  const heroImage = document.querySelector(".hero-bg img:not([data-keep-v2-photo]), .hero-image img, .hero img:not([data-keep-v2-photo])");
   attr(heroImage, "src", home.heroImageUrl);
 
   const actions = document.querySelectorAll(".hero-actions a");
