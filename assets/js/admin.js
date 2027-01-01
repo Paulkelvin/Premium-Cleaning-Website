@@ -882,7 +882,7 @@ function renderAnalytics() {
             ([key, label, count]) => `
           <div class="admin-frequency-bar-row">
             <span>${label}</span>
-            <div class="admin-frequency-bar-track"><i style="width:${Math.max(8, Math.round((count / mixMax) * 100))}%"></i></div>
+            <div class="admin-frequency-bar-track"><i style="width:${count > 0 ? Math.max(8, Math.round((count / mixMax) * 100)) : 0}%"></i></div>
             <strong>${count}</strong>
           </div>`
           )
@@ -926,6 +926,7 @@ function updateSignedInLabel() {
   const label = document.querySelector("[data-admin-user-label]");
   if (!label) return;
   const email =
+    currentAdminProfile.email ||
     safeGet("cleanco_admin_email") ||
     parseJwtEmail(getAdminToken()) ||
     getAllowedAdminEmails()[0] ||
@@ -1502,11 +1503,158 @@ function startAdminLeadPolling() {
   }, ADMIN_LEAD_POLL_MS);
 }
 
+function isLocalDemoPreview() {
+  const host = window.location.hostname;
+  if (host !== "127.0.0.1" && host !== "localhost") return false;
+  return new URLSearchParams(window.location.search).get("demo") === "1";
+}
+
+function getLocalDemoData() {
+  const now = Date.now();
+  const h = (hrs) => new Date(now - hrs * 3600 * 1000).toISOString();
+  return {
+    contact_submissions: [
+      {
+        id: "demo-c-1",
+        full_name: "Elena Brooks",
+        email: "elena.brooks@example.com",
+        phone: "202-555-0142",
+        inquiry_type: "Recurring Residential",
+        preferred_contact_method: "Phone",
+        message: "Looking for bi-weekly cleaning for a 3-bed townhome in Bethesda.",
+        status: "new",
+        consent: true,
+        created_at: h(1.5)
+      },
+      {
+        id: "demo-c-2",
+        full_name: "Devon Carter",
+        email: "devon.carter@example.com",
+        phone: "301-555-0198",
+        inquiry_type: "Office Cleaning",
+        preferred_contact_method: "Email",
+        message: "Interested in weekly evening cleaning for our 2,400 sq ft studio.",
+        status: "contacted",
+        consent: true,
+        created_at: h(14)
+      }
+    ],
+    quote_requests: [
+      {
+        id: "demo-q-1",
+        full_name: "Maya Lin",
+        email: "maya.lin@example.com",
+        phone: "202-555-0174",
+        service_type: "Deep Cleaning",
+        property_type: "Single Family Home",
+        bedrooms: 4,
+        bathrooms: 3,
+        square_feet: 2600,
+        frequency: "Bi-weekly",
+        add_ons: "Inside oven, Inside fridge",
+        preferred_contact: "Email",
+        estimated_total: 365,
+        status: "new",
+        consent: true,
+        created_at: h(3)
+      },
+      {
+        id: "demo-q-2",
+        full_name: "Jordan Ellis",
+        email: "jordan.ellis@example.com",
+        phone: "410-555-0126",
+        service_type: "Move-Out Cleaning",
+        property_type: "Apartment",
+        bedrooms: 2,
+        bathrooms: 2,
+        square_feet: 1250,
+        frequency: "One-time",
+        add_ons: "Baseboards, Cabinets",
+        preferred_contact: "Phone",
+        estimated_total: 420,
+        status: "contacted",
+        consent: true,
+        created_at: h(26)
+      }
+    ],
+    bookings: [
+      {
+        id: "demo-b-1",
+        full_name: "Rachel Bennett",
+        email: "rachel.bennett@example.com",
+        phone: "202-555-0183",
+        service_type: "Deep Cleaning",
+        service_date: "2027-01-03",
+        service_time: "09:00 AM",
+        address: "4812 Wisconsin Ave NW, Washington, DC",
+        county: "Washington, DC",
+        frequency: "Bi-weekly",
+        estimated_total: 340,
+        tip_amount: 51,
+        payment_status: "paid",
+        assigned_cleaner: "Nikki Hare",
+        status: "new",
+        created_at: h(2)
+      },
+      {
+        id: "demo-b-2",
+        full_name: "Marcus Vance",
+        email: "marcus.vance@example.com",
+        phone: "301-555-0165",
+        service_type: "Standard Cleaning",
+        service_date: "2027-01-04",
+        service_time: "01:00 PM",
+        address: "7420 Old Georgetown Rd, Bethesda, MD",
+        county: "Montgomery County",
+        frequency: "Weekly",
+        estimated_total: 225,
+        tip_amount: 34,
+        payment_status: "paid",
+        assigned_cleaner: "",
+        status: "contacted",
+        created_at: h(19)
+      },
+      {
+        id: "demo-b-3",
+        full_name: "Tanya Holloway",
+        email: "tanya.holloway@example.com",
+        phone: "410-555-0119",
+        service_type: "Post-Construction",
+        service_date: "2027-01-06",
+        service_time: "10:00 AM",
+        address: "118 West St, Annapolis, MD",
+        county: "Anne Arundel County",
+        frequency: "One-time",
+        estimated_total: 540,
+        tip_amount: 0,
+        payment_status: "unpaid",
+        assigned_cleaner: "Jamilla Abdul-Muhaimin",
+        status: "resolved",
+        created_at: h(48)
+      }
+    ]
+  };
+}
+
 async function initDashboard() {
   if (!document.querySelector("[data-dashboard]")) return;
   if (dashboardRefreshInFlight) return dashboardRefreshInFlight;
 
   dashboardRefreshInFlight = (async () => {
+    if (isLocalDemoPreview()) {
+      currentAdminProfile = { email: "ryann@rscleaningcollective.com", role: "superuser" };
+      dashboardCache = getLocalDemoData();
+      renderAllTables();
+      const all = TABLES.flatMap((table) =>
+        dashboardCache[table].map((row) => ({ table, ...row }))
+      );
+      renderActivity(all);
+      renderAnalytics();
+      updateCounts();
+      updateSignedInLabel();
+      return;
+    }
+
     if (!(await assertAdminSession())) {
       clearAdminSession();
       window.location.href = "/admin-login";
@@ -1802,11 +1950,28 @@ function initKpiNavigation() {
   });
 }
 
+function initMobileDrawer() {
+  const toggleBtn = document.querySelector("[data-admin-menu-toggle]");
+  const closeBtn = document.querySelector("[data-admin-menu-close]");
+  const backdrop = document.querySelector("[data-admin-drawer-backdrop]");
+  const setOpen = (open) => {
+    document.body.classList.toggle("is-drawer-open", open);
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(open));
+  };
+  toggleBtn?.addEventListener("click", () => setOpen(!document.body.classList.contains("is-drawer-open")));
+  closeBtn?.addEventListener("click", () => setOpen(false));
+  backdrop?.addEventListener("click", () => setOpen(false));
+  document.querySelectorAll("[data-view-target]").forEach((item) => {
+    item.addEventListener("click", () => setOpen(false));
+  });
+}
+
 function initAdminNavigation() {
   document.querySelectorAll("[data-view-target]").forEach((item) => {
     item.addEventListener("click", (event) => {
       event.preventDefault();
       switchView(item.getAttribute("data-view-target"));
+      item.blur();
     });
   });
 }
@@ -1858,6 +2023,7 @@ initDashboard().finally(() => {
   startAdminLeadPolling();
 });
 document.addEventListener("DOMContentLoaded", () => {
+  initMobileDrawer();
   initAdminNavigation();
   initKpiNavigation();
   initSettingsHandlers();

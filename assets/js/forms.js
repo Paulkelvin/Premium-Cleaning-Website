@@ -9,14 +9,14 @@ const TABLE_COLUMNS = {
   quote_requests: [
     "full_name", "email", "phone", "service_type", "property_type",
     "bedrooms", "bathrooms", "square_feet", "add_ons", "message",
-    "frequency", "preferred_contact", "estimated_total", "consent"
+    "frequency", "preferred_contact", "estimated_total", "referral_code_used", "consent"
   ],
   bookings: [
     "full_name", "email", "phone", "service_type", "property_type",
     "bedrooms", "bathrooms", "square_feet", "add_ons", "frequency",
     "preferred_date", "preferred_time", "address", "message",
     "estimated_total", "service_area_name", "travel_fee",
-    "payment_method", "quote_id", "pricing_locked", "consent"
+    "payment_method", "quote_id", "pricing_locked", "referral_code_used", "consent"
   ]
 };
 
@@ -79,8 +79,29 @@ function getSupabaseRestHeaders() {
   return headers;
 }
 
+// Persist ?ref=RS-XXXXXX referral code across pages for quote & booking attribution (#14)
+(function captureReferralParam() {
+  try {
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (ref && /^[A-Za-z0-9_-]{3,32}$/.test(ref.trim())) {
+      localStorage.setItem("rs_referral_code", ref.trim().toUpperCase());
+    }
+  } catch {
+    // ignore storage errors
+  }
+})();
+
 async function supabaseInsert(table, payload) {
-  const body = sanitizePayload(table, payload);
+  const enriched = { ...payload };
+  if ((table === "quote_requests" || table === "bookings") && !enriched.referral_code_used) {
+    try {
+      const savedRef = localStorage.getItem("rs_referral_code");
+      if (savedRef) enriched.referral_code_used = savedRef;
+    } catch {
+      // ignore storage errors
+    }
+  }
+  const body = sanitizePayload(table, enriched);
   const rowId = crypto.randomUUID();
   body.id = rowId;
 

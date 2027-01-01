@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>My Account | RS Cleaning Collective</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/images/rscleaningcollective_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/admin-v2.css">
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
+</head>
+<body class="portal-shell" data-client-portal>
+  <div class="portal-layout">
+    <aside class="portal-sidebar">
+      <div class="portal-sidebar-header">
+        <a class="portal-brand" href="/">
+          <img class="brand-logo--admin" src="assets/images/rscleaningcollective_logo.png" alt="RS Cleaning Collective" width="40" height="40">
+          <span class="portal-brand-text">
+            <strong>RS Cleaning</strong>
+            <small>Client Portal</small>
+          </span>
+        </a>
+      </div>
+      <nav class="portal-sidebar-nav" aria-label="Client portal navigation">
+        <a class="portal-nav-item active" href="#" data-portal-tab="overview">
+          <i data-lucide="layout-dashboard"></i><span>Overview</span>
+        </a>
+        <a class="portal-nav-item" href="#" data-portal-tab="bookings">
+          <i data-lucide="calendar-check"></i><span>Bookings &amp; Invoices</span>
+          <span class="portal-nav-badge" data-portal-count="bookings">0</span>
+        </a>
+        <a class="portal-nav-item" href="#" data-portal-tab="referrals">
+          <i data-lucide="gift"></i><span>Referrals &amp; Points</span>
+        </a>
+        <a class="portal-nav-item" href="#" data-portal-tab="messages">
+          <i data-lucide="message-square"></i><span>Message Team</span>
+        </a>
+        <a class="portal-nav-item" href="/quote">
+          <i data-lucide="plus-circle"></i><span>Book a Cleaning</span>
+        </a>
+      </nav>
+      <div class="portal-sidebar-footer">
+        <button class="portal-logout-btn" type="button" data-portal-logout>
+          <i data-lucide="log-out"></i> Log out
+        </button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="portal-topbar">
+        <div>
+          <h1 data-portal-heading>Overview</h1>
+          <p data-portal-subheading>Your bookings, invoices, and rewards in one place</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:0.86rem;color:var(--dash-muted);" data-portal-user-email>—</span>
+          <a class="portal-btn portal-btn--primary" href="/quote"><i data-lucide="sparkles"></i> Book a clean</a>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section data-portal-panel="overview">
+        <div class="portal-stats">
+          <article class="portal-kpi">
+            <div>
+              <strong data-kpi="upcoming">0</strong>
+              <span>Upcoming cleanings</span>
+            </div>
+          </article>
+          <article class="portal-kpi">
+            <div>
+              <strong data-kpi="total-bookings">0</strong>
+              <span>Total bookings</span>
+            </div>
+          </article>
+          <article class="portal-kpi">
+            <div>
+              <strong data-kpi="points">0 pts</strong>
+              <span>Rewards balance</span>
+            </div>
+          </article>
+          <article class="portal-kpi">
+            <div>
+              <strong data-kpi="paid-total">$0.00</strong>
+              <span>Total paid (tax record)</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Upcoming &amp; recent bookings</h2>
+              <span>Track status, pay open invoices, or print tax receipts</span>
+            </div>
+            <button type="button" class="portal-btn portal-btn--ghost" data-jump-tab="bookings">View all</button>
+          </div>
+          <div data-portal-overview-bookings>Loading your bookings…</div>
+        </div>
+      </section>
+
+      <!-- BOOKINGS & INVOICES -->
+      <section data-portal-panel="bookings" hidden>
+        <div class="portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Bookings &amp; tax invoices</h2>
+              <span>Every clean and payment receipt saved for your records</span>
+            </div>
+          </div>
+          <div data-portal-all-bookings>Loading…</div>
+        </div>
+      </section>
+
+      <!-- REFERRALS & POINTS (#14) -->
+      <section data-portal-panel="referrals" hidden>
+        <div class="portal-referral-box">
+          <h3>Share RS Cleaning Collective &amp; Earn Rewards</h3>
+          <p>Share your personal link with friends, family, or neighbors. When they book their first clean, you both earn rewards redeemable toward your next cleaning.</p>
+          <div class="portal-referral-link-row">
+            <input type="text" readonly value="Loading your link…" data-referral-link-input aria-label="Your referral link">
+            <button type="button" class="portal-btn portal-btn--gold" data-copy-referral-link><i data-lucide="copy"></i> Copy link</button>
+          </div>
+          <p style="margin:10px 0 0;font-size:0.82rem;color:rgba(255,255,255,0.72);" data-copy-referral-status></p>
+        </div>
+
+        <div class="portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Points &amp; credits history</h2>
+              <span>Your current balance: <strong data-kpi="points-inline">0 pts</strong></span>
+            </div>
+          </div>
+          <div data-portal-points-list>No points activity yet. Share your link above to earn your first reward!</div>
+        </div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section data-portal-panel="messages" hidden>
+        <div class="portal-panel">
+          <div class="portal-panel-head">
+            <div>
+              <h2>Message our team</h2>
+              <span>Questions about scheduling, special requests, or your account? Send us a note directly.</span>
+            </div>
+          </div>
+          <div class="portal-message-list" data-portal-messages>Loading messages…</div>
+          <form data-portal-message-form style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input class="portal-input" type="text" name="body" required placeholder="Type a message to Ryann &amp; the team…" style="flex:1 1 260px;">
+            <button type="submit" class="portal-btn portal-btn--primary"><i data-lucide="send"></i> Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/client-portal.js"></script>
+</body>
+</html>

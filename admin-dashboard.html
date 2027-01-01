@@ -7,20 +7,40 @@
   <title>Admin Dashboard | RS Cleaning Collective</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="assets/images/rscleaningcollective_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/admin-v2.css">
   <script src="https://unpkg.com/lucide@0.469.0"></script>
 </head>
 <body class="admin-shell" data-dashboard>
+  <div class="admin-mobile-bar">
+    <button class="admin-mobile-menu-btn" type="button" data-admin-menu-toggle aria-label="Open menu" aria-expanded="false">
+      <i data-lucide="menu"></i>
+    </button>
+    <a class="admin-mobile-brand" href="/">
+      <img class="brand-logo brand-logo--admin" src="assets/images/rscleaningcollective_logo.png" alt="RS Cleaning Collective" width="32" height="32" decoding="async">
+      <span><strong>RS Cleaning</strong> <small>Admin</small></span>
+    </a>
+    <button class="admin-mobile-refresh-btn" type="button" data-admin-refresh aria-label="Refresh dashboard">
+      <i data-lucide="refresh-cw" class="admin-refresh-icon"></i>
+    </button>
+  </div>
+  <div class="admin-drawer-backdrop" data-admin-drawer-backdrop></div>
   <div class="admin-layout">
     <aside class="admin-sidebar">
       <div class="admin-sidebar-header">
         <a class="admin-brand" href="/">
-          <img class="brand-logo brand-logo--admin" src="assets/images/rscleaningcollective_logo.png" alt="RS Cleaning Collective" width="210" height="60" decoding="async">
+          <img class="brand-logo brand-logo--admin" src="assets/images/rscleaningcollective_logo.png" alt="RS Cleaning Collective" width="40" height="40" decoding="async">
           <span class="admin-brand-text">
             <strong>RS Cleaning</strong>
             <small>Admin</small>
           </span>
         </a>
+        <button class="admin-drawer-close" type="button" data-admin-menu-close aria-label="Close menu">
+          <i data-lucide="x"></i>
+        </button>
       </div>
       <nav class="admin-sidebar-nav">
         <a class="admin-nav-item active" href="#" data-view-target="dashboard">
@@ -70,9 +90,6 @@
           <p data-admin-subtitle>Overview of leads, quotes, and bookings</p>
         </div>
         <div class="admin-topbar-meta">
-          <a class="admin-btn admin-btn--ghost admin-view-site-btn" href="/" data-admin-view-site title="Open public website">
-            <i data-lucide="globe"></i> View website
-          </a>
           <button class="admin-btn admin-btn--ghost admin-refresh-btn" type="button" data-admin-refresh title="Refresh data" aria-busy="false">
             <i data-lucide="refresh-cw" class="admin-refresh-icon" aria-hidden="true"></i>
             <span data-admin-refresh-label>Refresh</span>
