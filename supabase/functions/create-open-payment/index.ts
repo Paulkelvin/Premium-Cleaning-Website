@@ -37,6 +37,8 @@ Deno.serve(async (req) => {
     const email = String(body.email || "").trim().toLowerCase();
     const amount = Number(body.amount);
     const note = String(body.note || "").trim();
+    const rawTipPercent = Number(body.tip_percent);
+    const rawTipAmount = Number(body.tip_amount);
 
     if (!fullName || fullName.length < 2) {
       throw new Error("Please enter your name");
@@ -65,13 +67,26 @@ Deno.serve(async (req) => {
       throw new Error("Server configuration incomplete");
     }
 
-    const amountCents = Math.round(amount * 100);
+    let tipPercent: number | null = null;
+    let tipAmount = 0;
+    if (Number.isFinite(rawTipPercent) && (rawTipPercent === 15 || rawTipPercent === 20)) {
+      tipPercent = rawTipPercent;
+      tipAmount = Math.round(amount * (tipPercent / 100) * 100) / 100;
+    } else if (Number.isFinite(rawTipAmount) && rawTipAmount > 0) {
+      tipAmount = Math.round(Math.min(5000, rawTipAmount) * 100) / 100;
+    }
+    const grandTotal = Math.round((amount + tipAmount) * 100) / 100;
+    const amountCents = Math.round(grandTotal * 100);
     if (amountCents < 100) {
       throw new Error("Amount must be at least $1.00");
     }
 
     const paymentId = crypto.randomUUID();
-    const checkoutName = `RS Cleaning — ${fullName}`.slice(0, 255);
+    const checkoutName = (
+      tipAmount > 0
+        ? `RS Cleaning — ${fullName} (incl. $${tipAmount.toFixed(2)} tip)`
+        : `RS Cleaning — ${fullName}`
+    ).slice(0, 255);
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
     const { error: insertError } = await supabase.from("bookings").insert({
@@ -80,7 +95,9 @@ Deno.serve(async (req) => {
       email,
       service_type: "Open payment",
       payment_method: "pay_online",
-      estimated_total: amount,
+      estimated_total: grandTotal,
+      tip_amount: tipAmount,
+      tip_percent: tipPercent,
       message: note || null,
       source: "open_payment",
       consent: true,

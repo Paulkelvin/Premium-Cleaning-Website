@@ -644,6 +644,19 @@
               <input type="number" name="amount" required min="1" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount in US dollars, minimum one dollar">
             </label>
           </div>
+          <div class="tip-selector tip-selector--compact" data-open-tip-selector>
+            <span class="tip-selector-label">Add a tip <span class="tip-optional">(optional)</span></span>
+            <div class="tip-pills" role="radiogroup" aria-label="Tip options">
+              <button type="button" class="tip-pill is-active" data-open-tip-mode="none" aria-pressed="true">No tip</button>
+              <button type="button" class="tip-pill" data-open-tip-mode="percent" data-open-tip-percent="15" aria-pressed="false">15%</button>
+              <button type="button" class="tip-pill" data-open-tip-mode="percent" data-open-tip-percent="20" aria-pressed="false">20%</button>
+              <button type="button" class="tip-pill" data-open-tip-mode="custom" aria-pressed="false">Custom</button>
+            </div>
+            <label class="tip-custom-wrap" data-open-tip-custom-wrap hidden>
+              <span class="tip-custom-prefix" aria-hidden="true">$</span>
+              <input type="number" min="0" max="5000" step="0.01" inputmode="decimal" placeholder="Custom tip $" data-open-tip-custom-input aria-label="Custom tip amount in US dollars">
+            </label>
+          </div>
           <div class="pay-now-submit-row">
             <button type="submit" class="button" data-pay-submit>Pay now <i data-lucide="lock"></i></button>
             <span class="form-state pay-now-state" data-pay-form-state role="status"></span>

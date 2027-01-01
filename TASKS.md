@@ -10,8 +10,8 @@ Sorted from simplest to biggest. We'll tick items off as we complete them.
 - [ ] **5. Standard Clean booking rule** *(PAUSED — Joshua said "pause on this" on 14 Dec; confirm before building)* — Prevent new clients from blindly booking a Standard Clean unless they've already had a Deep Clean or a property walkthrough first.
 
 ## Phase 2: Medium Features
-- [ ] **6. Tips on invoices** — Add **15%**, **20%**, and **Custom amount** tip options on each invoice, auto-calculated as a percentage of the amount owed and added to the total.
-- [ ] **7. Appointment reminders** — Automated **SMS and Email** reminders sent to clients before upcoming cleanings (SMS scoped for ~50 clients/month).
+- [x] **6. Tips on invoices** — Add **15%**, **20%**, and **Custom amount** tip options on each invoice, auto-calculated as a percentage of the amount owed and added to the total. *(Built on `revamp/v2-design` — ready to deploy migration + Edge Functions when going live)*
+- [x] **7. Appointment reminders** — Automated **SMS and Email** reminders sent to clients before upcoming cleanings (SMS scoped for ~50 clients/month). *(Email Edge Function `appointment-reminders` built on `revamp/v2-design`; SMS can be added once Twilio is set up)*
 - [ ] **8. Google Reviews sync & post-clean requests** — Automatically send a review request (email/SMS) after each completed clean using Ryann's Google review link *(Ibukun to provide link)*, and auto-pull/display Google reviews on the website.
 - [ ] **9. AI support chatbot** — Customer support AI bot on the website for common questions, support, and offers. *(Pending: confirm exact Q&A/support scope Ryann wants the bot to handle.)*
 - [ ] **10. Waitlist** — Simple waitlist signup when recurring slots are full, notifying clients when an open spot becomes available.

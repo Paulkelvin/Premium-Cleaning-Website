@@ -95,8 +95,9 @@ Deno.serve(async (req) => {
       throw new Error("Create a payment link first, then send the invoice");
     }
 
+    const payPageUrl = `https://www.rscleaningcollective.com/pay-booking?booking=${encodeURIComponent(bookingId)}`;
     const subject = `RS Cleaning Collective — Invoice ($${Number(booking.estimated_total).toFixed(2)})`;
-    const html = buildInvoiceEmail(booking, String(booking.square_checkout_url));
+    const html = buildInvoiceEmail(booking, payPageUrl);
 
     await sendGmailEmail({
       to: String(booking.email),

@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
     const { data: booking, error: bookingError } = await supabase
       .from("bookings")
       .select(
-        "id, source, full_name, email, phone, service_type, preferred_date, address, estimated_total, payment_method, payment_status, square_order_id, bedrooms, bathrooms, square_feet, add_ons, frequency, service_area_name, travel_fee"
+        "id, source, full_name, email, phone, service_type, preferred_date, address, estimated_total, tip_amount, payment_method, payment_status, square_order_id, bedrooms, bathrooms, square_feet, add_ons, frequency, service_area_name, travel_fee"
       )
       .eq("id", bookingId)
       .single();
@@ -178,12 +178,13 @@ Deno.serve(async (req) => {
       expectedAmountCents = Math.round(openTotal * 100);
     } else {
       const storedTotal = Number(booking.estimated_total);
+      const tipAmount = Math.max(0, Number(booking.tip_amount) || 0);
       const computedTotal = computeBookingTotal(booking).total;
       let total = computedTotal;
       if (Number.isFinite(storedTotal) && storedTotal > total) {
         total = Math.round(storedTotal * 100) / 100;
       }
-      expectedAmountCents = Math.round(total * 100);
+      expectedAmountCents = Math.round((total + tipAmount) * 100);
       const minCents = Math.round(
         resolveMinimumForService(String(booking.service_type || "").trim(), getPricingConfig()) * 100
       );

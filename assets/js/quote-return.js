@@ -185,6 +185,21 @@
     const bookingId = String(new URLSearchParams(window.location.search).get("booking") || "").trim();
     const button = root.querySelector("[data-pay-booking-button]");
     const status = root.querySelector("[data-pay-booking-status]");
+    const summaryBox = root.querySelector("[data-pay-summary]");
+    const serviceEl = root.querySelector("[data-pay-service]");
+    const subtotalEl = root.querySelector("[data-pay-subtotal]");
+    const tipSelector = root.querySelector("[data-tip-selector]");
+    const tipButtons = [...root.querySelectorAll("[data-tip-mode]")];
+    const customWrap = root.querySelector("[data-tip-custom-wrap]");
+    const customInput = root.querySelector("[data-tip-custom-input]");
+    const totalBar = root.querySelector("[data-pay-total-bar]");
+    const tipDisplayEl = root.querySelector("[data-pay-tip-display]");
+    const grandTotalEl = root.querySelector("[data-pay-grand-total]");
+
+    let baseAmount = 0;
+    let tipMode = "none";
+    let tipPercent = 0;
+    let customTip = 0;
 
     const setStatus = (type, message) => {
       status.hidden = false;
@@ -192,10 +207,95 @@
       status.textContent = message;
     };
 
+    const computeTip = () => {
+      if (tipMode === "percent" && tipPercent > 0 && baseAmount > 0) {
+        return Math.round(baseAmount * (tipPercent / 100) * 100) / 100;
+      }
+      if (tipMode === "custom" && Number.isFinite(customTip) && customTip > 0) {
+        return Math.round(Math.min(5000, customTip) * 100) / 100;
+      }
+      return 0;
+    };
+
+    const updateTipUi = () => {
+      const tip = computeTip();
+      if (baseAmount > 0) {
+        root.querySelectorAll("[data-tip-preview]").forEach((el) => {
+          const pct = Number(el.dataset.tipPreview);
+          if (pct > 0) {
+            const val = Math.round(baseAmount * (pct / 100) * 100) / 100;
+            el.textContent = `($${val.toFixed(2)})`;
+          }
+        });
+        if (totalBar) totalBar.hidden = false;
+        if (tipDisplayEl) tipDisplayEl.textContent = `$${tip.toFixed(2)}`;
+        if (grandTotalEl) grandTotalEl.textContent = `$${(baseAmount + tip).toFixed(2)}`;
+        if (button && !button.disabled) {
+          button.textContent = `Pay $${(baseAmount + tip).toFixed(2)} securely`;
+        }
+      } else if (tip > 0 && tipDisplayEl && totalBar) {
+        totalBar.hidden = false;
+        tipDisplayEl.textContent = `$${tip.toFixed(2)}`;
+        if (grandTotalEl) grandTotalEl.textContent = `Subtotal + $${tip.toFixed(2)} tip`;
+      }
+    };
+
+    tipButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tipButtons.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+        tipMode = btn.dataset.tipMode || "none";
+        tipPercent = tipMode === "percent" ? Number(btn.dataset.tipPercent) || 0 : 0;
+        if (customWrap) customWrap.hidden = tipMode !== "custom";
+        if (tipMode === "custom" && customInput) customInput.focus();
+        updateTipUi();
+      });
+    });
+
+    if (customInput) {
+      customInput.addEventListener("input", () => {
+        customTip = Math.max(0, Number(customInput.value) || 0);
+        updateTipUi();
+      });
+    }
+
     if (!UUID_RE.test(bookingId)) {
       button.hidden = true;
+      if (tipSelector) tipSelector.hidden = true;
       setStatus("error", `We couldn't find this booking. Please use the button in your booking email, or call us at ${PHONE}.`);
       return;
+    }
+
+    // Load non-PII invoice summary so 15% / 20% tips preview exact dollar amounts.
+    if (config.supabaseUrl) {
+      const apiKey = config.supabaseFunctionKey || config.supabaseAnonKey;
+      fetch(`${config.supabaseUrl}/rest/v1/rpc/get_booking_payment_summary`, {
+        method: "POST",
+        headers: { ...functionHeaders(), apikey: apiKey },
+        body: JSON.stringify({ p_booking: bookingId }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((summary) => {
+          if (!summary || !summary.found) return;
+          if (summary.payment_status === "paid") {
+            button.hidden = true;
+            if (tipSelector) tipSelector.hidden = true;
+            setStatus("success", "Good news: this booking is already paid. There's nothing else to do.");
+            return;
+          }
+          baseAmount = Math.max(0, Number(summary.estimated_total) || 0);
+          if (summaryBox && baseAmount > 0) {
+            summaryBox.hidden = false;
+            if (serviceEl) serviceEl.textContent = summary.service_type || "Cleaning service";
+            if (subtotalEl) subtotalEl.textContent = `$${baseAmount.toFixed(2)}`;
+          }
+          updateTipUi();
+        })
+        .catch(() => {});
     }
 
     button.addEventListener("click", async () => {
@@ -205,8 +305,6 @@
       }
       button.disabled = true;
       setStatus("loading", "Opening secure checkout…");
-      // An unpaid booking only holds its time for 30 minutes; make sure nobody
-      // else took it since, before taking payment.
       try {
         const apiKey = config.supabaseFunctionKey || config.supabaseAnonKey;
         const check = await fetch(`${config.supabaseUrl}/rest/v1/rpc/booking_payment_check`, {
@@ -224,20 +322,29 @@
         // If the check can't run, carry on to checkout as before.
       }
       try {
-        const url = await window.createSquareCheckout(bookingId);
+        const tipOptions = tipMode === "percent"
+          ? { tip_percent: tipPercent, tip_amount: computeTip() }
+          : tipMode === "custom"
+            ? { tip_amount: computeTip() }
+            : {};
+        const url = await window.createSquareCheckout(bookingId, tipOptions);
         if (typeof window.rsTrack === "function") window.rsTrack("payment_link_opened", {});
         window.location.assign(url);
       } catch (err) {
         const message = String(err?.message || "");
         button.disabled = false;
+        updateTipUi();
         if (/already paid/i.test(message)) {
           button.hidden = true;
+          if (tipSelector) tipSelector.hidden = true;
           setStatus("success", "Good news: this booking is already paid. There's nothing else to do. We'll confirm your appointment details shortly.");
         } else if (/not set up for online payment/i.test(message)) {
           button.hidden = true;
+          if (tipSelector) tipSelector.hidden = true;
           setStatus("success", "This booking is set to pay at your appointment, so there's nothing to pay online.");
         } else if (/not found/i.test(message)) {
           button.hidden = true;
+          if (tipSelector) tipSelector.hidden = true;
           setStatus("error", `We couldn't find this booking. Please call us at ${PHONE}.`);
         } else {
           setStatus("error", `We couldn't open checkout right now. Please try again in a moment, or call us at ${PHONE}.`);

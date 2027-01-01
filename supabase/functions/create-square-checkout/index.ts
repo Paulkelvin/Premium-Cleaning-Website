@@ -72,7 +72,10 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { booking_id: bookingId } = await req.json();
+    const reqBody = await req.json();
+    const bookingId = reqBody?.booking_id;
+    const rawTipPercent = Number(reqBody?.tip_percent);
+    const rawTipAmount = Number(reqBody?.tip_amount);
     if (!bookingId || typeof bookingId !== "string") {
       throw new Error("booking_id is required");
     }
@@ -136,19 +139,37 @@ Deno.serve(async (req) => {
 
     const storedTotal = Number(booking.estimated_total);
     const computedTotal = computeBookingTotal(booking).total;
-    let total = computedTotal;
-    if (Number.isFinite(storedTotal) && storedTotal > total) {
-      total = Math.round(storedTotal * 100) / 100;
+    let baseTotal = computedTotal;
+    if (Number.isFinite(storedTotal) && storedTotal > baseTotal) {
+      baseTotal = Math.round(storedTotal * 100) / 100;
     }
+
+    let tipPercent: number | null = null;
+    let tipAmount = 0;
+    if (Number.isFinite(rawTipPercent) && (rawTipPercent === 15 || rawTipPercent === 20)) {
+      tipPercent = rawTipPercent;
+      tipAmount = Math.round(baseTotal * (tipPercent / 100) * 100) / 100;
+    } else if (Number.isFinite(rawTipAmount) && rawTipAmount > 0) {
+      tipAmount = Math.round(Math.min(5000, rawTipAmount) * 100) / 100;
+    }
+
+    const total = Math.round((baseTotal + tipAmount) * 100) / 100;
     const amountCents = Math.round(total * 100);
+    const tipCents = Math.round(tipAmount * 100);
     const serviceType = String(booking.service_type || "").trim();
     const minCents = Math.round(resolveMinimumForService(serviceType, getPricingConfig()) * 100);
     if (!Number.isFinite(amountCents) || amountCents < minCents) {
       throw new Error("Could not calculate a valid checkout total for this booking");
     }
 
-    const serviceLabel = String(booking.service_type || "Cleaning service").slice(0, 200);
-    const checkoutName = `RS Cleaning — ${serviceLabel}`.slice(0, 255);
+    const serviceLabel = String(booking.service_type || "Cleaning service").slice(0, 180);
+    const checkoutName = (
+      tipAmount > 0
+        ? `RS Cleaning — ${serviceLabel} (incl. $${tipAmount.toFixed(2)} tip)`
+        : `RS Cleaning — ${serviceLabel}`
+    ).slice(0, 255);
+
+    const idempotencyKey = tipCents > 0 ? `${bookingId}-tip-${tipCents}` : bookingId;
 
     const squareResponse = await fetch(`${squareBaseUrl(squareEnvironment)}/online-checkout/payment-links`, {
       method: "POST",
@@ -158,7 +179,7 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        idempotency_key: bookingId,
+        idempotency_key: idempotencyKey,
         description: `Booking ${bookingId}`,
         quick_pay: {
           name: checkoutName,
@@ -192,9 +213,11 @@ Deno.serve(async (req) => {
 
     const orderId = squareBody?.payment_link?.order_id || squareBody?.related_resources?.orders?.[0]?.id || null;
 
-    const updatePayload: Record<string, string | number> = {
+    const updatePayload: Record<string, string | number | null> = {
       payment_status: "pending_payment",
-      estimated_total: total,
+      estimated_total: baseTotal,
+      tip_amount: tipAmount,
+      tip_percent: tipPercent,
     };
     if (orderId) updatePayload.square_order_id = orderId;
     if (checkoutUrl) updatePayload.square_checkout_url = checkoutUrl;
@@ -207,13 +230,14 @@ Deno.serve(async (req) => {
     if (updateError) {
       await supabase
         .from("bookings")
-        .update({ payment_status: "pending_payment", estimated_total: total })
+        .update({ payment_status: "pending_payment", estimated_total: baseTotal })
         .eq("id", bookingId);
     }
 
-    return new Response(JSON.stringify({ checkout_url: checkoutUrl, booking_id: bookingId }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ checkout_url: checkoutUrl, booking_id: bookingId, subtotal: baseTotal, tip_amount: tipAmount, total }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create checkout";
     return new Response(JSON.stringify({ error: message }), {

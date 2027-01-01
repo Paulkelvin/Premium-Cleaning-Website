@@ -4,6 +4,63 @@
   function initOpenPaymentForm(form) {
     const stateEl = form.querySelector("[data-pay-form-state]");
     const submitBtn = form.querySelector("[data-pay-submit]");
+    const amountInput = form.querySelector('[name="amount"]');
+    const tipBtns = [...form.querySelectorAll("[data-open-tip-mode]")];
+    const customWrap = form.querySelector("[data-open-tip-custom-wrap]");
+    const customInput = form.querySelector("[data-open-tip-custom-input]");
+
+    let tipMode = "none";
+    let tipPercent = 0;
+    let customTip = 0;
+
+    function computeTip(base) {
+      if (tipMode === "percent" && tipPercent > 0 && base > 0) {
+        return Math.round(base * (tipPercent / 100) * 100) / 100;
+      }
+      if (tipMode === "custom" && customTip > 0) {
+        return Math.round(Math.min(5000, customTip) * 100) / 100;
+      }
+      return 0;
+    }
+
+    function updateButtonLabel() {
+      if (!submitBtn || submitBtn.disabled) return;
+      const base = Number(amountInput?.value);
+      if (Number.isFinite(base) && base >= MIN_AMOUNT) {
+        const tip = computeTip(base);
+        const total = base + tip;
+        submitBtn.innerHTML = tip > 0
+          ? `Pay $${total.toFixed(2)} (incl. $${tip.toFixed(2)} tip) <i data-lucide="lock"></i>`
+          : `Pay $${total.toFixed(2)} <i data-lucide="lock"></i>`;
+      } else {
+        submitBtn.innerHTML = 'Pay now <i data-lucide="lock"></i>';
+      }
+      if (typeof lucide !== "undefined") lucide.createIcons({ root: form });
+    }
+
+    tipBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tipBtns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+        tipMode = btn.dataset.openTipMode || "none";
+        tipPercent = tipMode === "percent" ? Number(btn.dataset.openTipPercent) || 0 : 0;
+        if (customWrap) customWrap.hidden = tipMode !== "custom";
+        if (tipMode === "custom" && customInput) customInput.focus();
+        updateButtonLabel();
+      });
+    });
+
+    if (amountInput) amountInput.addEventListener("input", updateButtonLabel);
+    if (customInput) {
+      customInput.addEventListener("input", () => {
+        customTip = Math.max(0, Number(customInput.value) || 0);
+        updateButtonLabel();
+      });
+    }
 
     function setState(message, type = "") {
       if (!stateEl) return;
@@ -15,10 +72,11 @@
     function setLoading(loading) {
       if (!submitBtn) return;
       submitBtn.disabled = loading;
-      submitBtn.innerHTML = loading
-        ? "Opening…"
-        : 'Pay now <i data-lucide="lock"></i>';
-      if (typeof lucide !== "undefined") lucide.createIcons({ root: form });
+      if (loading) {
+        submitBtn.innerHTML = "Opening…";
+      } else {
+        updateButtonLabel();
+      }
     }
 
     form.addEventListener("submit", async (event) => {
@@ -53,12 +111,12 @@
 
       setLoading(true);
       try {
-        const checkoutUrl = await window.createOpenPayment({
-          full_name,
-          email,
-          amount,
-          note,
-        });
+        const tip_amount = computeTip(amount);
+        const payload = { full_name, email, amount, note };
+        if (tip_amount > 0) payload.tip_amount = tip_amount;
+        if (tipMode === "percent" && tipPercent > 0) payload.tip_percent = tipPercent;
+
+        const checkoutUrl = await window.createOpenPayment(payload);
         window.location.assign(checkoutUrl);
       } catch (err) {
         setState(err?.message || "Could not open checkout.", "error");

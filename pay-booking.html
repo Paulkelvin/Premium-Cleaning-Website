@@ -38,7 +38,28 @@
     <section>
       <div class="section-inner card pay-booking-card" data-pay-booking>
         <h2>Ready when you are</h2>
-        <p>Tap the button below to open Square's secure checkout. Card details go directly to Square and are never stored by RS Cleaning Collective.</p>
+        <p>Review your total, add an optional tip for your cleaning team, and continue to Square's secure checkout. Card details go directly to Square and are never stored by RS Cleaning Collective.</p>
+        <div class="pay-summary-box" data-pay-summary hidden>
+          <div class="pay-summary-row"><span>Service</span><strong data-pay-service>Cleaning service</strong></div>
+          <div class="pay-summary-row"><span>Subtotal</span><strong data-pay-subtotal>$0.00</strong></div>
+        </div>
+        <div class="tip-selector" data-tip-selector>
+          <p class="tip-selector-label">Add a tip for your cleaning team <span class="tip-optional">(optional)</span></p>
+          <div class="tip-pills" role="radiogroup" aria-label="Tip options">
+            <button type="button" class="tip-pill is-active" data-tip-mode="none" aria-pressed="true">No tip</button>
+            <button type="button" class="tip-pill" data-tip-mode="percent" data-tip-percent="15" aria-pressed="false">15% <small data-tip-preview="15"></small></button>
+            <button type="button" class="tip-pill" data-tip-mode="percent" data-tip-percent="20" aria-pressed="false">20% <small data-tip-preview="20"></small></button>
+            <button type="button" class="tip-pill" data-tip-mode="custom" aria-pressed="false">Custom</button>
+          </div>
+          <label class="tip-custom-wrap" data-tip-custom-wrap hidden>
+            <span class="tip-custom-prefix" aria-hidden="true">$</span>
+            <input type="number" min="0" max="5000" step="0.01" inputmode="decimal" placeholder="Enter custom tip amount" data-tip-custom-input aria-label="Custom tip amount in US dollars">
+          </label>
+          <div class="pay-total-bar" data-pay-total-bar hidden>
+            <div class="pay-summary-row"><span>Tip</span><strong data-pay-tip-display>$0.00</strong></div>
+            <div class="pay-summary-row pay-summary-row--grand"><span>Total to pay</span><strong data-pay-grand-total>$0.00</strong></div>
+          </div>
+        </div>
         <button type="button" class="button" data-pay-booking-button>Continue to secure checkout</button>
         <p class="form-state" data-pay-booking-status role="status" aria-live="polite" hidden></p>
         <p class="policy-note">Questions about your booking? Reply to your confirmation email or call <a href="tel:+12022626379">202-262-6379</a>.</p>
