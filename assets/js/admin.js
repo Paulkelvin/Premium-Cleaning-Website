@@ -863,7 +863,7 @@ function renderActivity(allRows) {
 }
 
 function toMoney(value) {
-  return `$${Number(value || 0).toFixed(2)}`;
+  return `$${Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function safePercent(part, whole) {
@@ -936,22 +936,22 @@ function renderAnalytics() {
   target.innerHTML = `
     <article class="admin-analytic-card">
       <h3>Revenue snapshot</h3>
-      <p><strong>${toMoney(totalRevenue)}</strong> from ${revenueBookingLabel}</p>
-      <span>Avg ticket: ${toMoney(avgTicket)}</span>
+      <p class="admin-analytic-metric"><strong>${toMoney(totalRevenue)}</strong></p>
+      <span>${revenueBookingLabel} · Avg ${toMoney(avgTicket)}</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Repeat client rate</h3>
-      <p><strong>${repeatRate}%</strong> repeat clients</p>
-      <span>${repeatClients.size} of ${clientKeys.size || 0} clients have non one-time frequency</span>
+      <p class="admin-analytic-metric"><strong>${repeatRate}%</strong></p>
+      <span>${repeatClients.size} of ${clientKeys.size || 0} recurring clients</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Quote to booking</h3>
-      <p><strong>${quoteToBookingRate}%</strong> conversion</p>
-      <span>${bookingsFromQuotes} quote-linked bookings from ${quotes.length} quotes</span>
+      <p class="admin-analytic-metric"><strong>${quoteToBookingRate}%</strong></p>
+      <span>${bookingsFromQuotes} linked bookings from ${quotes.length} quotes</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Invoice pipeline</h3>
-      <p><strong>${adminInvoices.length}</strong> admin invoices</p>
+      <p class="admin-analytic-metric"><strong>${adminInvoices.length}</strong></p>
       <span>Draft ${invoicePipeline.draft} · Pending ${invoicePipeline.pending} · Sent ${invoicePipeline.sent} · Paid ${invoicePipeline.paid}</span>
     </article>
     <article class="admin-analytic-card admin-analytic-card--wide">

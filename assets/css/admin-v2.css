@@ -12,28 +12,29 @@
   --dash-sidebar: #091833;
   --dash-sidebar-hover: rgba(255, 255, 255, 0.1);
   --dash-sidebar-active: #1452d6;
-  --dash-border: #d5dde8;
-  --dash-border-strong: #b6c4d6;
+  --dash-border: #e2e8f0;
+  --dash-border-strong: #cbd5e1;
 
-  --dash-ink: #0b162a;
-  --dash-muted: #475569;
+  --dash-ink: #111827;
+  --dash-muted: #526075;
+  --dash-subtle: #64748b;
   --dash-royal: #0f4fcf;
   --dash-royal-hover: #0a3ca8;
   --dash-gold: #d4a537;
   --dash-gold-soft: #fef3c7;
-  --dash-gold-text: #855208;
+  --dash-gold-text: #92580a;
 
-  --dash-emerald: #047857;
-  --dash-emerald-bg: #d1fae5;
-  --dash-emerald-border: #6ee7b7;
-  --dash-amber: #92400e;
+  --dash-emerald: #15803d;
+  --dash-emerald-bg: #dcfce7;
+  --dash-emerald-border: transparent;
+  --dash-amber: #a16207;
   --dash-amber-bg: #fef3c7;
-  --dash-amber-border: #fcd34d;
+  --dash-amber-border: transparent;
   --dash-rose: #b91c1c;
   --dash-rose-bg: #fee2e2;
-  --dash-rose-border: #fca5a5;
-  --dash-blue-bg: #dbeafe;
-  --dash-blue-border: #93c5fd;
+  --dash-rose-border: transparent;
+  --dash-blue-bg: #e0ecff;
+  --dash-blue-border: transparent;
 
   --dash-shadow-xs: 0 1px 3px rgba(11, 22, 42, 0.04), 0 1px 2px rgba(11, 22, 42, 0.03);
   --dash-shadow-sm: 0 8px 24px -6px rgba(11, 22, 42, 0.08), 0 2px 6px rgba(11, 22, 42, 0.04);
@@ -119,6 +120,7 @@ body.portal-shell {
 }
 
 .admin-brand,
+.admin-brand-v2,
 .portal-brand {
   display: flex !important;
   align-items: center !important;
@@ -305,17 +307,19 @@ body.portal-shell {
 
 .admin-topbar h1,
 .portal-topbar h1 {
-  font-size: 1.45rem !important;
-  font-weight: 700 !important;
+  font-size: 1.38rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
   margin: 0 !important;
-  line-height: 1.2 !important;
+  line-height: 1.25 !important;
 }
 
 .admin-topbar p,
 .portal-topbar p {
-  font-size: 0.88rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
   color: var(--dash-muted) !important;
-  margin: 4px 0 0 !important;
+  margin: 3px 0 0 !important;
 }
 
 /* ==========================================================================
@@ -352,78 +356,90 @@ body.portal-shell {
 .admin-kpi strong,
 .portal-kpi strong {
   display: block;
-  font-size: 1.75rem !important;
-  font-weight: 800;
+  font-size: 1.65rem !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--dash-ink);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .admin-kpi span,
 .portal-kpi span {
   display: block;
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--dash-muted);
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
-/* Cohesive high-contrast KPI icon badges */
+/* Soft, borderless tinted KPI squircles */
 .admin-kpi-icon {
-  border-radius: 12px !important;
+  border-radius: 14px !important;
+  border: 0 !important;
 }
 
 .admin-kpi-icon--gold {
   background: var(--dash-gold-soft) !important;
   color: var(--dash-gold-text) !important;
-  border: 1px solid #f6d57a;
 }
 
 .admin-kpi-icon--blue {
   background: var(--dash-blue-bg) !important;
   color: var(--dash-royal) !important;
-  border: 1px solid var(--dash-blue-border);
 }
 
 .admin-kpi-icon--navy {
-  background: #e2e8f0 !important;
+  background: #e9eef5 !important;
   color: var(--dash-sidebar) !important;
-  border: 1px solid #cbd5e1;
 }
 
 .admin-kpi-icon--coral {
   background: var(--dash-emerald-bg) !important;
   color: var(--dash-emerald) !important;
-  border: 1px solid var(--dash-emerald-border);
 }
 
-/* Crisp analytics sub-cards */
+/* Calm, breathable analytics sub-cards */
 .admin-analytic-card {
   background: var(--dash-surface-subtle) !important;
-  border: 1px solid var(--dash-border) !important;
-  border-radius: 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-radius: 14px !important;
+  padding: 18px 20px !important;
 }
 
 .admin-analytic-card h3 {
-  color: var(--dash-muted) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.05em !important;
+  color: var(--dash-subtle) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  margin-bottom: 8px !important;
 }
 
-.admin-analytic-card p,
-.admin-analytic-card strong {
+.admin-analytic-metric {
+  margin: 0 0 6px !important;
+  line-height: 1.15 !important;
+}
+
+.admin-analytic-metric strong {
+  font-size: 1.55rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
   color: var(--dash-ink) !important;
 }
 
 .admin-analytic-card span {
+  font-size: 0.8rem !important;
   color: var(--dash-muted) !important;
+  line-height: 1.4 !important;
 }
 
 .admin-frequency-bar-track {
-  background: #dce4ef !important;
+  background: #e4eaf3 !important;
+  border-radius: 9999px !important;
 }
 
 .admin-frequency-bar-track i {
   background: var(--dash-royal) !important;
+  border-radius: 9999px !important;
 }
 
 .admin-panel,
@@ -450,14 +466,16 @@ body.portal-shell {
 
 .admin-panel-head h2,
 .portal-panel-head h2 {
-  font-size: 1.12rem !important;
-  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
   margin: 0 !important;
 }
 
 .admin-panel-head span,
 .portal-panel-head span {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 400;
   color: var(--dash-muted);
 }
 
@@ -471,10 +489,10 @@ body.portal-shell {
   align-items: center !important;
   gap: 10px !important;
   padding: 12px 14px !important;
-  margin-bottom: 18px !important;
-  background: #f1f5f9 !important;
-  border: 1px solid var(--dash-border) !important;
-  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  background: #f4f7fb !important;
+  border: 0 !important;
+  border-radius: 14px !important;
 }
 
 .admin-toolbar-search {
@@ -871,8 +889,8 @@ select.admin-toolbar-select {
 }
 
 .admin-record--classic .admin-record-name {
-  font-size: 0.96rem !important;
-  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
   color: var(--dash-ink) !important;
   letter-spacing: -0.01em;
 }
@@ -884,16 +902,18 @@ select.admin-toolbar-select {
 }
 
 .admin-record--classic .status {
-  font-size: 0.69rem !important;
-  font-weight: 700 !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
   letter-spacing: 0.04em !important;
   padding: 3px 10px !important;
   border-radius: 9999px !important;
 }
 
 .admin-record--classic .admin-record-summary {
-  font-size: 0.84rem !important;
+  font-size: 0.835rem !important;
+  font-weight: 400 !important;
   color: var(--dash-muted) !important;
+  line-height: 1.45 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -907,15 +927,16 @@ select.admin-toolbar-select {
 }
 
 .admin-record--classic .admin-record-price {
-  font-size: 0.98rem !important;
-  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
   color: var(--dash-ink) !important;
   font-variant-numeric: tabular-nums;
 }
 
 .admin-record--classic .admin-record-time {
   font-size: 0.78rem !important;
-  color: var(--dash-muted) !important;
+  font-weight: 400 !important;
+  color: var(--dash-subtle) !important;
   white-space: nowrap;
 }
 
@@ -1029,8 +1050,10 @@ select.admin-toolbar-select {
 
 .admin-record-group-title,
 .admin-field-label {
-  color: var(--dash-muted) !important;
-  font-weight: 700 !important;
+  color: var(--dash-subtle) !important;
+  font-size: 0.71rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
 }
 
 .admin-field-value {
