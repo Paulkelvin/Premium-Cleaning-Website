@@ -579,6 +579,80 @@ function renderPaymentBadge(row, table) {
   return "";
 }
 
+function renderQuickMenu(table, row, status) {
+  const title = getRowTitle(row);
+  const items = [];
+
+  if (table === "bookings") {
+    const currentCleaner = String(row.assigned_cleaner || "");
+    const cleaners = ["Ryann Sargent", "Nikki Hare", "Jamilla Abdul-Muhaimin"];
+    const options = [
+      `<option value="">Unassigned</option>`,
+      ...cleaners.map(
+        (name) =>
+          `<option value="${escapeHtml(name)}"${currentCleaner === name ? " selected" : ""}>${escapeHtml(name)}</option>`
+      )
+    ].join("");
+    items.push(`
+      <div class="admin-kebab-section" data-kebab-stay>
+        <span class="admin-kebab-label">Assign cleaner</span>
+        <div class="admin-kebab-assign">
+          <select class="admin-toolbar-select" data-assign-cleaner-select="${escapeHtml(row.id)}" aria-label="Assign cleaner">${options}</select>
+          <button class="admin-btn admin-btn--primary admin-btn--xs" type="button" data-assign-cleaner-btn data-id="${escapeHtml(row.id)}">Save</button>
+        </div>
+      </div>
+      <div class="admin-kebab-divider"></div>
+    `);
+  }
+
+  if (status === "new") {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-mark-status data-status="contacted" data-table="${table}" data-id="${row.id}"><i data-lucide="message-circle"></i> Mark contacted</button>`
+    );
+  }
+  if (status !== "resolved") {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-mark-status data-status="resolved" data-table="${table}" data-id="${row.id}"><i data-lucide="check"></i> Mark handled</button>`
+    );
+  }
+  if (row.email) {
+    items.push(
+      `<a class="admin-kebab-item" href="mailto:${escapeHtml(row.email)}"><i data-lucide="mail"></i> Email client</a>`
+    );
+  }
+  if (row.phone) {
+    items.push(
+      `<a class="admin-kebab-item" href="tel:${escapeHtml(String(row.phone).replace(/\D/g, ""))}"><i data-lucide="phone"></i> Call client</a>`
+    );
+  }
+  if (table === "bookings" && isAdminInvoice(row) && row.square_checkout_url) {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-booking-copy-link="${escapeHtml(row.id)}"><i data-lucide="link"></i> Copy pay link</button>`
+    );
+  }
+  if (table === "bookings" && isAdminInvoice(row)) {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-booking-open-invoice="${escapeHtml(row.id)}"><i data-lucide="receipt"></i> Edit invoice</button>`
+    );
+  }
+
+  items.push(`<div class="admin-kebab-divider"></div>`);
+  items.push(
+    `<button class="admin-kebab-item admin-kebab-item--danger" type="button" data-delete-record data-table="${table}" data-id="${row.id}" data-title="${escapeHtml(title)}"><i data-lucide="trash-2"></i> Delete</button>`
+  );
+
+  return `
+    <div class="admin-quick-menu" data-quick-menu>
+      <button type="button" class="admin-kebab-btn" data-kebab-toggle aria-label="Quick actions" aria-expanded="false" aria-haspopup="menu">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+      <div class="admin-kebab-menu" role="menu" hidden>
+        ${items.join("")}
+      </div>
+    </div>
+  `;
+}
+
 function renderRecord(table, row, { forceExpanded } = {}) {
   const status = row.status || "new";
   const paymentStatus = normalizePaymentStatus(row.payment_status);
@@ -629,6 +703,7 @@ function renderRecord(table, row, { forceExpanded } = {}) {
             <span class="admin-record-chevron" aria-hidden="true"></span>
           </span>
         </button>
+        ${renderQuickMenu(table, row, status)}
       </div>
       <div class="admin-record-body" id="${bodyId}"${expanded ? "" : " hidden"}>
         <div class="admin-record-grid">
@@ -1733,7 +1808,8 @@ document.addEventListener("click", async (event) => {
   if (assignBtn) {
     event.preventDefault();
     const bookingId = assignBtn.dataset.id;
-    const select = document.querySelector(`[data-assign-cleaner-select='${bookingId}']`);
+    const scope = assignBtn.closest(".admin-kebab-section, .admin-assign-group") || document;
+    const select = scope.querySelector(`[data-assign-cleaner-select='${bookingId}']`);
     const cleanerName = String(select?.value || "").trim();
     assignBtn.disabled = true;
     try {
@@ -2008,6 +2084,46 @@ async function openInvoiceForBooking(bookingId) {
     window.fillAdminInvoiceFromRow(row);
   }
 }
+
+function closeAllQuickMenus(except = null) {
+  document.querySelectorAll("[data-quick-menu].is-open").forEach((wrap) => {
+    if (wrap === except) return;
+    wrap.classList.remove("is-open");
+    const btn = wrap.querySelector("[data-kebab-toggle]");
+    const menu = wrap.querySelector(".admin-kebab-menu");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (menu) menu.hidden = true;
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const kebabBtn = event.target.closest("[data-kebab-toggle]");
+  if (kebabBtn) {
+    event.preventDefault();
+    event.stopPropagation();
+    const wrap = kebabBtn.closest("[data-quick-menu]");
+    const menu = wrap?.querySelector(".admin-kebab-menu");
+    if (!wrap || !menu) return;
+    const opening = !wrap.classList.contains("is-open");
+    closeAllQuickMenus(opening ? wrap : null);
+    wrap.classList.toggle("is-open", opening);
+    kebabBtn.setAttribute("aria-expanded", String(opening));
+    menu.hidden = !opening;
+    return;
+  }
+
+  if (event.target.closest("[data-kebab-stay]")) {
+    return;
+  }
+
+  if (!event.target.closest("[data-quick-menu]")) {
+    closeAllQuickMenus();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeAllQuickMenus();
+});
 
 document.addEventListener("click", (event) => {
   const copyBtn = event.target.closest("[data-booking-copy-link]");

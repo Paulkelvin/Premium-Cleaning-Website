@@ -578,15 +578,25 @@ body.portal-shell {
   color: #ffffff !important;
 }
 
+/* Keep record lists unclipped so quick-action menus never get cut off */
+[data-admin-table],
+.admin-records,
+.admin-record-group {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
 /* Classic, quiet, executive SaaS record list */
 .admin-record,
 .admin-record.admin-record--paid {
   border: 1px solid var(--dash-border) !important;
   border-left: 1px solid var(--dash-border) !important;
+  box-shadow: none !important;
   border-radius: 12px !important;
   background: var(--dash-surface) !important;
   margin-bottom: 8px !important;
-  overflow: hidden;
+  overflow: visible !important;
+  position: relative;
   transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -606,23 +616,159 @@ body.portal-shell {
 }
 
 .admin-record--classic .admin-record-head {
-  display: block !important;
-  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 12px 0 0 !important;
   border: 0 !important;
+  gap: 6px;
 }
 
 .admin-record--classic .admin-record-toggle {
-  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 16px !important;
-  padding: 15px 18px !important;
+  padding: 15px 12px 15px 18px !important;
   background: transparent !important;
   border: 0 !important;
+  border-radius: 12px 0 0 12px !important;
   text-align: left !important;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+/* Classic three-dot quick-action menu */
+.admin-quick-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.admin-kebab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dash-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-kebab-btn:hover,
+.admin-quick-menu.is-open .admin-kebab-btn {
+  background: #f1f5f9;
+  border-color: var(--dash-border);
+  color: var(--dash-ink);
+}
+
+.admin-kebab-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-kebab-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 228px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border);
+  box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-kebab-section {
+  padding: 6px 8px 8px;
+}
+
+.admin-kebab-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--dash-muted);
+  margin-bottom: 6px;
+}
+
+.admin-kebab-assign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-kebab-assign select {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: 0.8rem !important;
+}
+
+.admin-btn--xs {
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  font-size: 0.78rem !important;
+}
+
+.admin-kebab-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dash-ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.admin-kebab-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--dash-muted);
+  flex-shrink: 0;
+}
+
+.admin-kebab-item:hover {
+  background: #f1f5f9;
+}
+
+.admin-kebab-item--danger {
+  color: var(--dash-rose);
+}
+
+.admin-kebab-item--danger svg {
+  color: var(--dash-rose);
+}
+
+.admin-kebab-item--danger:hover {
+  background: var(--dash-rose-bg);
+}
+
+.admin-kebab-divider {
+  height: 1px;
+  background: var(--dash-border);
+  margin: 4px 2px;
 }
 
 .admin-record--classic .admin-record-toggle:hover {
