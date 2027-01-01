@@ -21,7 +21,7 @@ Sorted from simplest to biggest. We'll tick items off as we complete them.
 - [ ] **12. Client Account Portal** — Client login to book/reschedule, view past/upcoming bookings, download prior invoices for taxes, view points/credits, and message the team.
 - [ ] **13. Saved cards & auto-billing** — Store client cards on file (Square) for automatic recurring and commercial billing so clients don't have to re-enter card info each time.
 - [ ] **14. Referral & points program** — Award bonus points/credits to both the referrer and the new client (referral chain), redeemable for discounts on future cleans.
-- [ ] **15. Team calendar & job assignment** — Assign booked jobs and time slots to specific cleaners (e.g., Nikki's recurring schedule), **automatically email job details to the assigned cleaner**, and optionally support auto-assignment. *(Note: Joshua also mentioned walking Ryann through how the calendar works.)*
+- [x] **15. Team calendar & job assignment** — Assign booked jobs and time slots to specific cleaners (e.g., Nikki's recurring schedule), **automatically email job details to the assigned cleaner**, and optionally support auto-assignment. *(Built on `revamp/v2-design`: `team_members` + `bookings.assigned_cleaner` migration, `assign-booking-cleaner` Edge Function, and Admin Dashboard assignment UI + filter)*
 - [ ] **16. Expense, accounting & mileage tracker (Plaid — Full FreshBooks Replacement)** — Replace FreshBooks completely (not syncing from FreshBooks): auto-track expenses directly from Ryann's business bank/card accounts via Plaid, basic accounting, plus manual mileage logging (requires Ryann's permanent business address and capturing customer address on every booking if distance estimation is added).
 
 ---

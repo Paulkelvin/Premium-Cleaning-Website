@@ -173,6 +173,8 @@ const FIELD_CONFIG = {
     { key: "payment_method", label: "Payment method" },
     { key: "payment_status", label: "Payment status" },
     { key: "estimated_total", label: "Estimate", type: "currency" },
+    { key: "tip_amount", label: "Tip", type: "currency" },
+    { key: "assigned_cleaner", label: "Assigned cleaner" },
     { key: "admin_notes", label: "Admin notes", wide: true },
     { key: "invoice_sent_at", label: "Invoice emailed", type: "date" },
     { key: "quote_id", label: "Quote ID", type: "mono" },
@@ -438,34 +440,44 @@ function rowMatchesSourceFilter(row, filter, table) {
   return true;
 }
 
+function rowMatchesCleanerFilter(row, filter, table) {
+  if (table !== "bookings" || !filter || filter === "all") return true;
+  const assigned = String(row.assigned_cleaner || "").trim();
+  if (filter === "unassigned") return !assigned;
+  return assigned.toLowerCase() === filter.toLowerCase();
+}
+
 function getToolbarState(table) {
   const toolbar = document.querySelector(`[data-admin-toolbar='${table}']`);
   if (!toolbar) {
-    return { query: "", status: "all", frequency: "all", payment: "all", source: "web" };
+    return { query: "", status: "all", frequency: "all", payment: "all", source: "web", cleaner: "all" };
   }
   const search = toolbar.querySelector("[data-admin-search]");
   const statusFilter = toolbar.querySelector("[data-admin-status-filter]");
   const frequencyFilter = toolbar.querySelector("[data-admin-frequency-filter]");
   const paymentFilter = toolbar.querySelector("[data-admin-payment-filter]");
   const sourceFilter = toolbar.querySelector("[data-admin-source-filter]");
+  const cleanerFilter = toolbar.querySelector("[data-admin-cleaner-filter]");
   return {
     query: (search?.value || "").trim().toLowerCase(),
     status: statusFilter?.value || "all",
     frequency: frequencyFilter?.value || "all",
     payment: paymentFilter?.value || "all",
-    source: sourceFilter?.value || (table === "bookings" ? "web" : "all")
+    source: sourceFilter?.value || (table === "bookings" ? "web" : "all"),
+    cleaner: cleanerFilter?.value || "all"
   };
 }
 
 function filterRows(table, rows) {
-  const { query, status, frequency, payment, source } = getToolbarState(table);
+  const { query, status, frequency, payment, source, cleaner } = getToolbarState(table);
   return rows.filter(
     (row) =>
       rowMatchesSearch(row, query) &&
       rowMatchesStatusFilter(row, status) &&
       rowMatchesFrequencyFilter(row, frequency) &&
       rowMatchesPaymentFilter(row, payment, table) &&
-      rowMatchesSourceFilter(row, source, table)
+      rowMatchesSourceFilter(row, source, table) &&
+      rowMatchesCleanerFilter(row, cleaner, table)
   );
 }
 
@@ -509,6 +521,23 @@ function renderStatusActions(table, row, status) {
     actions.push(
       `<button class="admin-btn admin-btn--ghost" type="button" data-booking-open-invoice="${escapeHtml(row.id)}"><i data-lucide="receipt"></i> Edit invoice</button>`
     );
+  }
+  if (table === "bookings") {
+    const currentCleaner = String(row.assigned_cleaner || "");
+    const cleaners = ["Ryann Sargent", "Nikki Hare", "Jamilla Abdul-Muhaimin"];
+    const options = [
+      `<option value="">Unassigned</option>`,
+      ...cleaners.map(
+        (name) =>
+          `<option value="${escapeHtml(name)}"${currentCleaner === name ? " selected" : ""}>${escapeHtml(name)}</option>`
+      )
+    ].join("");
+    actions.push(`
+      <span class="admin-assign-group" style="display:inline-flex;align-items:center;gap:6px;">
+        <select class="admin-toolbar-select" data-assign-cleaner-select="${escapeHtml(row.id)}" aria-label="Assign cleaner" style="min-height:34px;padding:4px 10px;font-size:0.84rem;">${options}</select>
+        <button class="admin-btn admin-btn--ghost" type="button" data-assign-cleaner-btn data-id="${escapeHtml(row.id)}"><i data-lucide="user-check"></i> Assign</button>
+      </span>
+    `);
   }
   if (status === "new") {
     actions.push(
@@ -1541,6 +1570,47 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
+  const assignBtn = event.target.closest("[data-assign-cleaner-btn]");
+  if (assignBtn) {
+    event.preventDefault();
+    const bookingId = assignBtn.dataset.id;
+    const select = document.querySelector(`[data-assign-cleaner-select='${bookingId}']`);
+    const cleanerName = String(select?.value || "").trim();
+    assignBtn.disabled = true;
+    try {
+      const cfg = window.CLEANCO_CONFIG || {};
+      const token = safeGet("cleanco_admin_token") || "";
+      const apiKey = cfg.supabaseFunctionKey || cfg.supabaseAnonKey || "";
+      const res = await fetch(`${cfg.supabaseUrl}/functions/v1/assign-booking-cleaner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: apiKey,
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          booking_id: bookingId,
+          cleaner_name: cleanerName,
+          notify_cleaner: true
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not assign cleaner");
+      const msg = cleanerName
+        ? data.notified
+          ? `Assigned to ${cleanerName} and emailed job details.`
+          : `Assigned to ${cleanerName}.${data.note ? ` ${data.note}` : ""}`
+        : "Cleaner unassigned.";
+      showAdminToast(msg, "success");
+      await initDashboard();
+    } catch (error) {
+      console.error(error);
+      showAdminToast(error.message || "Could not assign cleaner (deploy assign-booking-cleaner + migration first).");
+      assignBtn.disabled = false;
+    }
+    return;
+  }
+
   const statusBtn = event.target.closest("[data-mark-status]");
   if (statusBtn) {
     event.preventDefault();
@@ -1628,7 +1698,7 @@ document.addEventListener("input", (event) => {
 
 document.addEventListener("change", (event) => {
   const filter = event.target.closest(
-    "[data-admin-status-filter], [data-admin-frequency-filter], [data-admin-payment-filter], [data-admin-source-filter]"
+    "[data-admin-status-filter], [data-admin-frequency-filter], [data-admin-payment-filter], [data-admin-source-filter], [data-admin-cleaner-filter]"
   );
   if (!filter) return;
   const toolbar = filter.closest("[data-admin-toolbar]");
