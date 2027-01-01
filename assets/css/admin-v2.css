@@ -538,6 +538,10 @@ body.portal-shell {
 }
 
 /* Smooth rounded custom caret on selects instead of harsh black native triangles */
+select.admin-toolbar-select::picker-icon {
+  display: none !important;
+}
+
 select.admin-toolbar-select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
