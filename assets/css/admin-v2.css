@@ -6,33 +6,38 @@
    ========================================================================== */
 
 :root {
-  --dash-canvas: #f8fafc;
+  --dash-canvas: #eef2f7;
   --dash-surface: #ffffff;
-  --dash-sidebar: #0b1e3d;
-  --dash-sidebar-hover: rgba(255, 255, 255, 0.08);
-  --dash-sidebar-active: #0f4fcf;
-  --dash-border: #e2e8f0;
-  --dash-border-strong: #cbd5e1;
+  --dash-surface-subtle: #f8fafc;
+  --dash-sidebar: #091833;
+  --dash-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --dash-sidebar-active: #1452d6;
+  --dash-border: #d5dde8;
+  --dash-border-strong: #b6c4d6;
 
-  --dash-ink: #0f172a;
-  --dash-muted: #64748b;
+  --dash-ink: #0b162a;
+  --dash-muted: #475569;
   --dash-royal: #0f4fcf;
-  --dash-royal-hover: #0b3fb3;
+  --dash-royal-hover: #0a3ca8;
   --dash-gold: #d4a537;
-  --dash-gold-soft: #fef9e7;
-  --dash-gold-text: #855e0d;
+  --dash-gold-soft: #fef3c7;
+  --dash-gold-text: #855208;
 
-  --dash-emerald: #059669;
-  --dash-emerald-bg: #ecfdf5;
-  --dash-amber: #d97706;
-  --dash-amber-bg: #fffbeb;
-  --dash-rose: #dc2626;
-  --dash-rose-bg: #fef2f2;
-  --dash-blue-bg: #eff6ff;
+  --dash-emerald: #047857;
+  --dash-emerald-bg: #d1fae5;
+  --dash-emerald-border: #6ee7b7;
+  --dash-amber: #92400e;
+  --dash-amber-bg: #fef3c7;
+  --dash-amber-border: #fcd34d;
+  --dash-rose: #b91c1c;
+  --dash-rose-bg: #fee2e2;
+  --dash-rose-border: #fca5a5;
+  --dash-blue-bg: #dbeafe;
+  --dash-blue-border: #93c5fd;
 
-  --dash-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --dash-shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
-  --dash-shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.1);
+  --dash-shadow-xs: 0 1px 3px rgba(11, 22, 42, 0.06);
+  --dash-shadow-sm: 0 6px 18px -4px rgba(11, 22, 42, 0.09);
+  --dash-shadow-md: 0 14px 32px -8px rgba(11, 22, 42, 0.14);
   --dash-radius: 14px;
   --dash-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -194,7 +199,7 @@ body.portal-shell {
   min-height: 44px;
   padding: 10px 14px !important;
   border-radius: 10px !important;
-  color: rgba(255, 255, 255, 0.74) !important;
+  color: rgba(255, 255, 255, 0.86) !important;
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
@@ -356,10 +361,69 @@ body.portal-shell {
 .admin-kpi span,
 .portal-kpi span {
   display: block;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--dash-muted);
   margin-top: 4px;
+}
+
+/* Cohesive high-contrast KPI icon badges */
+.admin-kpi-icon {
+  border-radius: 12px !important;
+}
+
+.admin-kpi-icon--gold {
+  background: var(--dash-gold-soft) !important;
+  color: var(--dash-gold-text) !important;
+  border: 1px solid #f6d57a;
+}
+
+.admin-kpi-icon--blue {
+  background: var(--dash-blue-bg) !important;
+  color: var(--dash-royal) !important;
+  border: 1px solid var(--dash-blue-border);
+}
+
+.admin-kpi-icon--navy {
+  background: #e2e8f0 !important;
+  color: var(--dash-sidebar) !important;
+  border: 1px solid #cbd5e1;
+}
+
+.admin-kpi-icon--coral {
+  background: var(--dash-emerald-bg) !important;
+  color: var(--dash-emerald) !important;
+  border: 1px solid var(--dash-emerald-border);
+}
+
+/* Crisp analytics sub-cards */
+.admin-analytic-card {
+  background: var(--dash-surface-subtle) !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 12px !important;
+}
+
+.admin-analytic-card h3 {
+  color: var(--dash-muted) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.admin-analytic-card p,
+.admin-analytic-card strong {
+  color: var(--dash-ink) !important;
+}
+
+.admin-analytic-card span {
+  color: var(--dash-muted) !important;
+}
+
+.admin-frequency-bar-track {
+  background: #dce4ef !important;
+}
+
+.admin-frequency-bar-track i {
+  background: var(--dash-royal) !important;
 }
 
 .admin-panel,
@@ -408,7 +472,7 @@ body.portal-shell {
   gap: 10px !important;
   padding: 12px 14px !important;
   margin-bottom: 18px !important;
-  background: #f8fafc !important;
+  background: #f1f5f9 !important;
   border: 1px solid var(--dash-border) !important;
   border-radius: 12px !important;
 }
@@ -895,22 +959,38 @@ body.portal-shell {
   }
 }
 
-.status.paid, .portal-badge--paid {
+.status.paid,
+.status.resolved,
+.portal-badge--paid {
   background: var(--dash-emerald-bg) !important;
   color: var(--dash-emerald) !important;
-  border: 1px solid #a7f3d0;
+  border: 1px solid var(--dash-emerald-border) !important;
 }
 
-.status.pending-payment, .portal-badge--pending {
+.status.pending-payment,
+.status.contacted,
+.portal-badge--pending {
   background: var(--dash-amber-bg) !important;
   color: var(--dash-amber) !important;
-  border: 1px solid #fde68a;
+  border: 1px solid var(--dash-amber-border) !important;
 }
 
-.status.new, .portal-badge--new {
+.status.new,
+.portal-badge--new {
   background: var(--dash-blue-bg) !important;
   color: var(--dash-royal) !important;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--dash-blue-border) !important;
+}
+
+.admin-record-group-title,
+.admin-field-label {
+  color: var(--dash-muted) !important;
+  font-weight: 700 !important;
+}
+
+.admin-field-value {
+  color: var(--dash-ink) !important;
+  font-weight: 500 !important;
 }
 
 /* ==========================================================================
