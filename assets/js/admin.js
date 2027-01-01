@@ -584,12 +584,21 @@ function renderRecord(table, row, { forceExpanded } = {}) {
   const paymentStatus = normalizePaymentStatus(row.payment_status);
   const isPaidBooking = table === "bookings" && paymentStatus === "paid";
   const title = getRowTitle(row);
-  const summary = getRowSummary(table, row);
   const expanded = forceExpanded === true;
   const bodyId = `record-body-${table}-${row.id}`;
-  const estimateBadge =
-    table !== "contact_submissions" ? getEstimateBadge(row) : "";
   const paymentBadge = renderPaymentBadge(row, table);
+  const priceNum = Number(row.estimated_total || 0);
+  const priceLabel = table !== "contact_submissions" && priceNum > 0 ? `$${priceNum.toFixed(2)}` : "";
+
+  const metaParts = [];
+  if (row.service_type) metaParts.push(row.service_type);
+  else if (row.inquiry_type) metaParts.push(row.inquiry_type);
+  if (row.service_date || row.preferred_date) metaParts.push(row.service_date || row.preferred_date);
+  if (row.frequency) metaParts.push(row.frequency);
+  if (table === "bookings") {
+    metaParts.push(row.assigned_cleaner ? `Cleaner: ${row.assigned_cleaner}` : "Unassigned");
+  }
+  const cleanMeta = metaParts.join(" · ") || getRowSummary(table, row) || "No details";
 
   const message = row.message
     ? `
@@ -601,32 +610,34 @@ function renderRecord(table, row, { forceExpanded } = {}) {
     : "";
 
   return `
-    <article class="admin-record${expanded ? " is-expanded" : ""}${isPaidBooking ? " admin-record--paid" : ""}" data-record-id="${escapeHtml(row.id)}" data-admin-record data-table="${table}">
+    <article class="admin-record admin-record--classic${expanded ? " is-expanded" : ""}${isPaidBooking ? " admin-record--paid" : ""}" data-record-id="${escapeHtml(row.id)}" data-admin-record data-table="${table}">
       <div class="admin-record-head">
         <button type="button" class="admin-record-toggle" aria-expanded="${expanded}" aria-controls="${bodyId}">
-          <span class="admin-record-chevron" aria-hidden="true"></span>
-          <span class="admin-record-title-wrap">
-            <span class="admin-record-statuses">
-              <span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span>
-              ${paymentBadge}
-            </span>
-            <span class="admin-record-heading">
+          <span class="admin-record-main">
+            <span class="admin-record-top">
               <strong class="admin-record-name">${escapeHtml(title)}</strong>
-              ${estimateBadge}
+              <span class="admin-record-statuses">
+                <span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span>
+                ${paymentBadge}
+              </span>
             </span>
-            <span class="admin-record-summary">${escapeHtml(summary || "No summary")}</span>
+            <span class="admin-record-summary">${escapeHtml(cleanMeta)}</span>
+          </span>
+          <span class="admin-record-right">
+            ${priceLabel ? `<strong class="admin-record-price">${escapeHtml(priceLabel)}</strong>` : ""}
             <time class="admin-record-time">${formatTimestamp(row.created_at)}</time>
+            <span class="admin-record-chevron" aria-hidden="true"></span>
           </span>
         </button>
-        <div class="admin-record-actions">
-          ${renderStatusActions(table, row, status)}
-        </div>
       </div>
       <div class="admin-record-body" id="${bodyId}"${expanded ? "" : " hidden"}>
         <div class="admin-record-grid">
           ${renderFieldGrid(table, row)}
         </div>
         ${message}
+        <div class="admin-record-actions admin-record-actions--drawer">
+          ${renderStatusActions(table, row, status)}
+        </div>
       </div>
     </article>
   `;
