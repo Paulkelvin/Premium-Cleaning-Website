@@ -700,7 +700,7 @@ function renderRecord(table, row, { forceExpanded } = {}) {
           <span class="admin-record-right">
             ${priceLabel ? `<strong class="admin-record-price">${escapeHtml(priceLabel)}</strong>` : ""}
             <time class="admin-record-time">${formatTimestamp(row.created_at)}</time>
-            <span class="admin-record-chevron" aria-hidden="true"></span>
+            <span class="admin-record-chevron" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
           </span>
         </button>
         ${renderQuickMenu(table, row, status)}

@@ -35,10 +35,10 @@
   --dash-blue-bg: #dbeafe;
   --dash-blue-border: #93c5fd;
 
-  --dash-shadow-xs: 0 1px 3px rgba(11, 22, 42, 0.06);
-  --dash-shadow-sm: 0 6px 18px -4px rgba(11, 22, 42, 0.09);
-  --dash-shadow-md: 0 14px 32px -8px rgba(11, 22, 42, 0.14);
-  --dash-radius: 14px;
+  --dash-shadow-xs: 0 1px 3px rgba(11, 22, 42, 0.04), 0 1px 2px rgba(11, 22, 42, 0.03);
+  --dash-shadow-sm: 0 8px 24px -6px rgba(11, 22, 42, 0.08), 0 2px 6px rgba(11, 22, 42, 0.04);
+  --dash-shadow-md: 0 18px 38px -10px rgba(11, 22, 42, 0.14), 0 4px 12px rgba(11, 22, 42, 0.05);
+  --dash-radius: 16px;
   --dash-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -481,14 +481,14 @@ body.portal-shell {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  flex: 1 1 220px !important;
-  min-width: 190px !important;
-  max-width: 300px !important;
-  padding: 0 12px !important;
+  flex: 1 1 240px !important;
+  min-width: 235px !important;
+  max-width: 320px !important;
+  padding: 0 14px !important;
   background: var(--dash-surface) !important;
-  border: 1px solid var(--dash-border-strong) !important;
-  border-radius: 10px !important;
-  min-height: 40px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 12px !important;
+  min-height: 42px !important;
 }
 
 .admin-toolbar-search svg {
@@ -525,16 +525,29 @@ body.portal-shell {
 
 .admin-toolbar-select,
 .portal-input {
-  min-height: 40px;
-  border-radius: 10px !important;
-  border: 1px solid var(--dash-border-strong) !important;
-  background: var(--dash-surface) !important;
+  min-height: 42px;
+  border-radius: 12px !important;
+  border: 1px solid var(--dash-border) !important;
+  background-color: var(--dash-surface) !important;
   color: var(--dash-ink) !important;
   font-size: 0.85rem !important;
-  padding: 8px 28px 8px 12px;
+  padding: 8px 14px;
   width: auto !important;
   max-width: 100%;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Smooth rounded custom caret on selects instead of harsh black native triangles */
+select.admin-toolbar-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  padding-right: 34px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 11px center !important;
+  background-size: 15px 15px !important;
+  cursor: pointer;
 }
 
 .admin-toolbar-actions {
@@ -716,18 +729,17 @@ body.portal-shell {
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  border-radius: 9999px;
+  border: 0;
   background: transparent;
   color: var(--dash-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-kebab-btn:hover,
 .admin-quick-menu.is-open .admin-kebab-btn {
   background: #f1f5f9;
-  border-color: var(--dash-border);
   color: var(--dash-ink);
 }
 
@@ -868,11 +880,11 @@ body.portal-shell {
 }
 
 .admin-record--classic .status {
-  font-size: 0.68rem !important;
-  font-weight: 600 !important;
+  font-size: 0.69rem !important;
+  font-weight: 700 !important;
   letter-spacing: 0.04em !important;
-  padding: 2px 8px !important;
-  border-radius: 6px !important;
+  padding: 3px 10px !important;
+  border-radius: 9999px !important;
 }
 
 .admin-record--classic .admin-record-summary {
@@ -904,12 +916,41 @@ body.portal-shell {
 }
 
 .admin-record--classic .admin-record-chevron {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  border: 1px solid var(--dash-border) !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin-top: 0 !important;
+  border-radius: 9999px !important;
+  background: #f1f5f9 !important;
+  border: 0 !important;
+  color: var(--dash-muted) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   flex-shrink: 0;
+  transition: transform 0.2s var(--dash-ease), background-color 0.16s ease, color 0.16s ease;
+}
+
+.admin-record--classic .admin-record-chevron::before {
+  display: none !important;
+  content: none !important;
+}
+
+.admin-record--classic .admin-record-chevron svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+  display: block;
+}
+
+.admin-record--classic .admin-record-toggle:hover .admin-record-chevron {
+  background: #e2e8f0 !important;
+  color: var(--dash-ink) !important;
+}
+
+.admin-record--classic.is-expanded .admin-record-chevron {
+  transform: rotate(90deg);
+  background: var(--dash-blue-bg) !important;
+  color: var(--dash-royal) !important;
 }
 
 .admin-record--classic .admin-record-body {
