@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
   const { data: existingBooking } = await supabase
     .from("bookings")
     .select(
-      "id, full_name, email, phone, service_type, preferred_date, address, estimated_total, payment_status"
+      "id, full_name, email, phone, service_type, preferred_date, address, estimated_total, payment_status, source"
     )
     .eq("id", bookingId)
     .maybeSingle();
@@ -158,7 +158,13 @@ Deno.serve(async (req) => {
     });
   }
 
-  const updatePayload: Record<string, string> = { payment_status: paymentStatus };
+  const updatePayload: Record<string, string | number> = { payment_status: paymentStatus };
+  const paidCents = Number((payment.amount_money as { amount?: number } | undefined)?.amount || 0);
+  let paidTip = 0;
+  if (paymentStatus === "paid" && paidCents > 0 && existingBooking && existingBooking.source !== "open_payment") {
+    paidTip = Math.max(0, Math.round(paidCents - Number(existingBooking.estimated_total) * 100) / 100);
+    updatePayload.tip_amount = paidTip;
+  }
   if (paymentId) updatePayload.square_payment_id = paymentId;
 
   const { error } = await supabase.from("bookings").update(updatePayload).eq("id", bookingId);
@@ -178,7 +184,7 @@ Deno.serve(async (req) => {
     existingBooking.payment_status !== "paid"
   ) {
     try {
-      await sendPaymentNotifications(existingBooking);
+      await sendPaymentNotifications({ ...existingBooking, tip_amount: paidTip });
     } catch (notifyError) {
       console.error(
         "square-webhook: payment notification failed",

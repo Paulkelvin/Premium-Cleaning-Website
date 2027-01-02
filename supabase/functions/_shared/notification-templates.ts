@@ -263,10 +263,21 @@ export function buildQuoteReminderEmail(record: LeadRecord) {
   };
 }
 
+function paymentAmountRows(record: LeadRecord, totalLabel: string): Array<[string, unknown]> {
+  const base = Number(record.estimated_total) || 0;
+  const tip = Number(record.tip_amount) || 0;
+  if (tip <= 0) return [[totalLabel, formatMoney(base)]];
+  return [
+    ["Cleaning", formatMoney(base)],
+    ["Tip", formatMoney(tip)],
+    [totalLabel, formatMoney(base + tip)],
+  ];
+}
+
 export function buildAdminPaymentEmail(record: LeadRecord) {
   const name = String(record.full_name || "Customer");
   return {
-    subject: `Payment received — ${name} (${formatMoney(record.estimated_total)})`,
+    subject: `Payment received — ${name} (${formatMoney((Number(record.estimated_total) || 0) + (Number(record.tip_amount) || 0))})`,
     html: buildEmailShell({
       eyebrow: "Admin alert",
       title: "Booking payment received",
@@ -276,7 +287,7 @@ export function buildAdminPaymentEmail(record: LeadRecord) {
         ["Email", record.email],
         ["Phone", record.phone],
         ["Service", record.service_type],
-        ["Amount", formatMoney(record.estimated_total)],
+        ...paymentAmountRows(record, "Amount"),
         ["Preferred date", formatDate(record.preferred_date)],
         ["Address", record.address],
       ],
@@ -295,7 +306,7 @@ export function buildCustomerPaymentEmail(record: LeadRecord) {
       introHtml: `<p style="margin:0;line-height:1.5;">Hi ${name},</p><p style="margin:16px 0 0;line-height:1.5;">We received your payment. Our team will confirm your appointment details shortly.</p>`,
       rows: [
         ["Service", record.service_type],
-        ["Amount paid", formatMoney(record.estimated_total)],
+        ...paymentAmountRows(record, "Amount paid"),
         ["Preferred date", formatDate(record.preferred_date)],
       ],
       footerHtml: `<p style="margin:24px 0 0;font-size:13px;color:#64748b;line-height:1.5;">Square may also send its own receipt. Save this email for your records.</p>`,

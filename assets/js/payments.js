@@ -44,7 +44,7 @@
     return data.checkout_url;
   }
 
-  async function createSquareCheckout(bookingId) {
+  async function createSquareCheckout(bookingId, tipOptions = {}) {
     if (!bookingId) {
       throw new Error("Missing booking id");
     }
@@ -52,10 +52,20 @@
       throw new Error("Square checkout is not enabled");
     }
 
+    const payload = { booking_id: bookingId };
+    const tipAmount = Number(tipOptions?.tip_amount);
+    const tipPercent = Number(tipOptions?.tip_percent);
+    if (Number.isFinite(tipAmount) && tipAmount > 0) {
+      payload.tip_amount = Math.round(tipAmount * 100) / 100;
+    }
+    if (Number.isFinite(tipPercent) && tipPercent > 0) {
+      payload.tip_percent = tipPercent;
+    }
+
     const response = await fetch(`${config.supabaseUrl}/functions/v1/create-square-checkout`, {
       method: "POST",
       headers: getFunctionAuthHeaders(),
-      body: JSON.stringify({ booking_id: bookingId }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json().catch(() => ({}));

@@ -173,6 +173,8 @@ const FIELD_CONFIG = {
     { key: "payment_method", label: "Payment method" },
     { key: "payment_status", label: "Payment status" },
     { key: "estimated_total", label: "Estimate", type: "currency" },
+    { key: "tip_amount", label: "Tip", type: "currency" },
+    { key: "assigned_cleaner", label: "Assigned cleaner" },
     { key: "admin_notes", label: "Admin notes", wide: true },
     { key: "invoice_sent_at", label: "Invoice emailed", type: "date" },
     { key: "quote_id", label: "Quote ID", type: "mono" },
@@ -438,34 +440,44 @@ function rowMatchesSourceFilter(row, filter, table) {
   return true;
 }
 
+function rowMatchesCleanerFilter(row, filter, table) {
+  if (table !== "bookings" || !filter || filter === "all") return true;
+  const assigned = String(row.assigned_cleaner || "").trim();
+  if (filter === "unassigned") return !assigned;
+  return assigned.toLowerCase() === filter.toLowerCase();
+}
+
 function getToolbarState(table) {
   const toolbar = document.querySelector(`[data-admin-toolbar='${table}']`);
   if (!toolbar) {
-    return { query: "", status: "all", frequency: "all", payment: "all", source: "web" };
+    return { query: "", status: "all", frequency: "all", payment: "all", source: "web", cleaner: "all" };
   }
   const search = toolbar.querySelector("[data-admin-search]");
   const statusFilter = toolbar.querySelector("[data-admin-status-filter]");
   const frequencyFilter = toolbar.querySelector("[data-admin-frequency-filter]");
   const paymentFilter = toolbar.querySelector("[data-admin-payment-filter]");
   const sourceFilter = toolbar.querySelector("[data-admin-source-filter]");
+  const cleanerFilter = toolbar.querySelector("[data-admin-cleaner-filter]");
   return {
     query: (search?.value || "").trim().toLowerCase(),
     status: statusFilter?.value || "all",
     frequency: frequencyFilter?.value || "all",
     payment: paymentFilter?.value || "all",
-    source: sourceFilter?.value || (table === "bookings" ? "web" : "all")
+    source: sourceFilter?.value || (table === "bookings" ? "web" : "all"),
+    cleaner: cleanerFilter?.value || "all"
   };
 }
 
 function filterRows(table, rows) {
-  const { query, status, frequency, payment, source } = getToolbarState(table);
+  const { query, status, frequency, payment, source, cleaner } = getToolbarState(table);
   return rows.filter(
     (row) =>
       rowMatchesSearch(row, query) &&
       rowMatchesStatusFilter(row, status) &&
       rowMatchesFrequencyFilter(row, frequency) &&
       rowMatchesPaymentFilter(row, payment, table) &&
-      rowMatchesSourceFilter(row, source, table)
+      rowMatchesSourceFilter(row, source, table) &&
+      rowMatchesCleanerFilter(row, cleaner, table)
   );
 }
 
@@ -510,6 +522,9 @@ function renderStatusActions(table, row, status) {
       `<button class="admin-btn admin-btn--ghost" type="button" data-booking-open-invoice="${escapeHtml(row.id)}"><i data-lucide="receipt"></i> Edit invoice</button>`
     );
   }
+  if (table === "bookings") {
+    actions.push(renderAssignControl(row, "admin-btn admin-btn--ghost"));
+  }
   if (status === "new") {
     actions.push(
       `<button class="admin-btn admin-btn--ghost" type="button" data-mark-status data-status="contacted" data-table="${table}" data-id="${row.id}"><i data-lucide="message-circle"></i> Contacted</button>`
@@ -550,17 +565,123 @@ function renderPaymentBadge(row, table) {
   return "";
 }
 
+const TEAM_NAMES = ["Ryann Sargent", "Nikki Hare", "Jamilla Abdul-Muhaimin"];
+let teamMembers = {};
+
+async function loadTeamMembers() {
+  try {
+    const response = await fetch(
+      `${adminConfig.supabaseUrl}/rest/v1/team_members?select=name,email,phone`,
+      { headers: getAdminHeaders() }
+    );
+    if (!response.ok) return;
+    teamMembers = Object.fromEntries((await response.json()).map((m) => [m.name, m]));
+  } catch (error) {
+    console.warn("Could not load team members.", error);
+  }
+}
+
+function renderAssignControl(row, buttonClass) {
+  const current = String(row.assigned_cleaner || "");
+  const member = teamMembers[current] || {};
+  const options = [
+    `<option value="">Unassigned</option>`,
+    ...TEAM_NAMES.map(
+      (name) => `<option value="${escapeHtml(name)}"${current === name ? " selected" : ""}>${escapeHtml(name)}</option>`
+    )
+  ].join("");
+  const id = escapeHtml(row.id);
+  return `
+    <div class="admin-assign" data-assign-box>
+      <select class="admin-toolbar-select" data-assign-cleaner-select="${id}" aria-label="Assign cleaner">${options}</select>
+      <input type="email" data-assign-email placeholder="Their email (required)" aria-label="Assignee email" value="${escapeHtml(member.email || "")}">
+      <input type="tel" data-assign-phone placeholder="Their phone (required)" aria-label="Assignee phone" value="${escapeHtml(member.phone || "")}">
+      <button class="${buttonClass}" type="button" data-assign-cleaner-btn data-id="${id}">Assign &amp; email</button>
+    </div>`;
+}
+
+function renderQuickMenu(table, row, status) {
+  const title = getRowTitle(row);
+  const items = [];
+
+  if (table === "bookings") {
+    items.push(`
+      <div class="admin-kebab-section" data-kebab-stay>
+        <span class="admin-kebab-label">Assign cleaner</span>
+        ${renderAssignControl(row, "admin-btn admin-btn--primary admin-btn--xs")}
+      </div>
+      <div class="admin-kebab-divider"></div>
+    `);
+  }
+
+  if (status === "new") {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-mark-status data-status="contacted" data-table="${table}" data-id="${row.id}"><i data-lucide="message-circle"></i> Mark contacted</button>`
+    );
+  }
+  if (status !== "resolved") {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-mark-status data-status="resolved" data-table="${table}" data-id="${row.id}"><i data-lucide="check"></i> Mark handled</button>`
+    );
+  }
+  if (row.email) {
+    items.push(
+      `<a class="admin-kebab-item" href="mailto:${escapeHtml(row.email)}"><i data-lucide="mail"></i> Email client</a>`
+    );
+  }
+  if (row.phone) {
+    items.push(
+      `<a class="admin-kebab-item" href="tel:${escapeHtml(String(row.phone).replace(/\D/g, ""))}"><i data-lucide="phone"></i> Call client</a>`
+    );
+  }
+  if (table === "bookings" && isAdminInvoice(row) && row.square_checkout_url) {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-booking-copy-link="${escapeHtml(row.id)}"><i data-lucide="link"></i> Copy pay link</button>`
+    );
+  }
+  if (table === "bookings" && isAdminInvoice(row)) {
+    items.push(
+      `<button class="admin-kebab-item" type="button" data-booking-open-invoice="${escapeHtml(row.id)}"><i data-lucide="receipt"></i> Edit invoice</button>`
+    );
+  }
+
+  items.push(`<div class="admin-kebab-divider"></div>`);
+  items.push(
+    `<button class="admin-kebab-item admin-kebab-item--danger" type="button" data-delete-record data-table="${table}" data-id="${row.id}" data-title="${escapeHtml(title)}"><i data-lucide="trash-2"></i> Delete</button>`
+  );
+
+  return `
+    <div class="admin-quick-menu" data-quick-menu>
+      <button type="button" class="admin-kebab-btn" data-kebab-toggle aria-label="Quick actions" aria-expanded="false" aria-haspopup="menu">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+      <div class="admin-kebab-menu" role="menu" hidden>
+        ${items.join("")}
+      </div>
+    </div>
+  `;
+}
+
 function renderRecord(table, row, { forceExpanded } = {}) {
   const status = row.status || "new";
   const paymentStatus = normalizePaymentStatus(row.payment_status);
   const isPaidBooking = table === "bookings" && paymentStatus === "paid";
   const title = getRowTitle(row);
-  const summary = getRowSummary(table, row);
   const expanded = forceExpanded === true;
   const bodyId = `record-body-${table}-${row.id}`;
-  const estimateBadge =
-    table !== "contact_submissions" ? getEstimateBadge(row) : "";
   const paymentBadge = renderPaymentBadge(row, table);
+  const priceNum = Number(row.estimated_total || 0);
+  const priceLabel = table !== "contact_submissions" && priceNum > 0 ? `$${priceNum.toFixed(2)}` : "";
+
+  const metaParts = [];
+  if (row.service_type) metaParts.push(row.service_type);
+  else if (row.inquiry_type) metaParts.push(row.inquiry_type);
+  if (row.service_date || row.preferred_date) metaParts.push(row.service_date || row.preferred_date);
+  if (row.frequency) metaParts.push(row.frequency);
+  if (table === "bookings") {
+    metaParts.push(row.assigned_cleaner ? `Cleaner: ${row.assigned_cleaner}` : "Unassigned");
+  }
+  const cleanMeta = metaParts.join(" · ") || getRowSummary(table, row) || "No details";
 
   const message = row.message
     ? `
@@ -572,32 +693,35 @@ function renderRecord(table, row, { forceExpanded } = {}) {
     : "";
 
   return `
-    <article class="admin-record${expanded ? " is-expanded" : ""}${isPaidBooking ? " admin-record--paid" : ""}" data-record-id="${escapeHtml(row.id)}" data-admin-record data-table="${table}">
+    <article class="admin-record admin-record--classic${expanded ? " is-expanded" : ""}${isPaidBooking ? " admin-record--paid" : ""}" data-record-id="${escapeHtml(row.id)}" data-admin-record data-table="${table}">
       <div class="admin-record-head">
         <button type="button" class="admin-record-toggle" aria-expanded="${expanded}" aria-controls="${bodyId}">
-          <span class="admin-record-chevron" aria-hidden="true"></span>
-          <span class="admin-record-title-wrap">
-            <span class="admin-record-statuses">
-              <span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span>
-              ${paymentBadge}
-            </span>
-            <span class="admin-record-heading">
+          <span class="admin-record-main">
+            <span class="admin-record-top">
               <strong class="admin-record-name">${escapeHtml(title)}</strong>
-              ${estimateBadge}
+              <span class="admin-record-statuses">
+                <span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span>
+                ${paymentBadge}
+              </span>
             </span>
-            <span class="admin-record-summary">${escapeHtml(summary || "No summary")}</span>
+            <span class="admin-record-summary">${escapeHtml(cleanMeta)}</span>
+          </span>
+          <span class="admin-record-right">
+            ${priceLabel ? `<strong class="admin-record-price">${escapeHtml(priceLabel)}</strong>` : ""}
             <time class="admin-record-time">${formatTimestamp(row.created_at)}</time>
+            <span class="admin-record-chevron" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
           </span>
         </button>
-        <div class="admin-record-actions">
-          ${renderStatusActions(table, row, status)}
-        </div>
+        ${renderQuickMenu(table, row, status)}
       </div>
       <div class="admin-record-body" id="${bodyId}"${expanded ? "" : " hidden"}>
         <div class="admin-record-grid">
           ${renderFieldGrid(table, row)}
         </div>
         ${message}
+        <div class="admin-record-actions admin-record-actions--drawer">
+          ${renderStatusActions(table, row, status)}
+        </div>
       </div>
     </article>
   `;
@@ -748,7 +872,7 @@ function renderActivity(allRows) {
 }
 
 function toMoney(value) {
-  return `$${Number(value || 0).toFixed(2)}`;
+  return `$${Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function safePercent(part, whole) {
@@ -821,22 +945,22 @@ function renderAnalytics() {
   target.innerHTML = `
     <article class="admin-analytic-card">
       <h3>Revenue snapshot</h3>
-      <p><strong>${toMoney(totalRevenue)}</strong> from ${revenueBookingLabel}</p>
-      <span>Avg ticket: ${toMoney(avgTicket)}</span>
+      <p class="admin-analytic-metric"><strong>${toMoney(totalRevenue)}</strong></p>
+      <span>${revenueBookingLabel} · Avg ${toMoney(avgTicket)}</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Repeat client rate</h3>
-      <p><strong>${repeatRate}%</strong> repeat clients</p>
-      <span>${repeatClients.size} of ${clientKeys.size || 0} clients have non one-time frequency</span>
+      <p class="admin-analytic-metric"><strong>${repeatRate}%</strong></p>
+      <span>${repeatClients.size} of ${clientKeys.size || 0} recurring clients</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Quote to booking</h3>
-      <p><strong>${quoteToBookingRate}%</strong> conversion</p>
-      <span>${bookingsFromQuotes} quote-linked bookings from ${quotes.length} quotes</span>
+      <p class="admin-analytic-metric"><strong>${quoteToBookingRate}%</strong></p>
+      <span>${bookingsFromQuotes} linked bookings from ${quotes.length} quotes</span>
     </article>
     <article class="admin-analytic-card">
       <h3>Invoice pipeline</h3>
-      <p><strong>${adminInvoices.length}</strong> admin invoices</p>
+      <p class="admin-analytic-metric"><strong>${adminInvoices.length}</strong></p>
       <span>Draft ${invoicePipeline.draft} · Pending ${invoicePipeline.pending} · Sent ${invoicePipeline.sent} · Paid ${invoicePipeline.paid}</span>
     </article>
     <article class="admin-analytic-card admin-analytic-card--wide">
@@ -853,7 +977,7 @@ function renderAnalytics() {
             ([key, label, count]) => `
           <div class="admin-frequency-bar-row">
             <span>${label}</span>
-            <div class="admin-frequency-bar-track"><i style="width:${Math.max(8, Math.round((count / mixMax) * 100))}%"></i></div>
+            <div class="admin-frequency-bar-track"><i style="width:${count > 0 ? Math.max(8, Math.round((count / mixMax) * 100)) : 0}%"></i></div>
             <strong>${count}</strong>
           </div>`
           )
@@ -897,6 +1021,7 @@ function updateSignedInLabel() {
   const label = document.querySelector("[data-admin-user-label]");
   if (!label) return;
   const email =
+    currentAdminProfile.email ||
     safeGet("cleanco_admin_email") ||
     parseJwtEmail(getAdminToken()) ||
     getAllowedAdminEmails()[0] ||
@@ -1463,6 +1588,7 @@ function startAdminLeadPolling() {
   stopAdminLeadPolling();
   adminLeadPollTimer = window.setInterval(async () => {
     if (document.hidden || dashboardRefreshInFlight) return;
+    if (document.querySelector("[data-quick-menu].is-open") || document.activeElement?.closest("[data-assign-box]")) return;
     const beforeSnap = snapshotDashboardIds();
     try {
       await initDashboard();
@@ -1473,11 +1599,158 @@ function startAdminLeadPolling() {
   }, ADMIN_LEAD_POLL_MS);
 }
 
+function isLocalDemoPreview() {
+  const host = window.location.hostname;
+  if (host !== "127.0.0.1" && host !== "localhost") return false;
+  return new URLSearchParams(window.location.search).get("demo") === "1";
+}
+
+function getLocalDemoData() {
+  const now = Date.now();
+  const h = (hrs) => new Date(now - hrs * 3600 * 1000).toISOString();
+  return {
+    contact_submissions: [
+      {
+        id: "demo-c-1",
+        full_name: "Elena Brooks",
+        email: "elena.brooks@example.com",
+        phone: "202-555-0142",
+        inquiry_type: "Recurring Residential",
+        preferred_contact_method: "Phone",
+        message: "Looking for bi-weekly cleaning for a 3-bed townhome in Bethesda.",
+        status: "new",
+        consent: true,
+        created_at: h(1.5)
+      },
+      {
+        id: "demo-c-2",
+        full_name: "Devon Carter",
+        email: "devon.carter@example.com",
+        phone: "301-555-0198",
+        inquiry_type: "Office Cleaning",
+        preferred_contact_method: "Email",
+        message: "Interested in weekly evening cleaning for our 2,400 sq ft studio.",
+        status: "contacted",
+        consent: true,
+        created_at: h(14)
+      }
+    ],
+    quote_requests: [
+      {
+        id: "demo-q-1",
+        full_name: "Maya Lin",
+        email: "maya.lin@example.com",
+        phone: "202-555-0174",
+        service_type: "Deep Cleaning",
+        property_type: "Single Family Home",
+        bedrooms: 4,
+        bathrooms: 3,
+        square_feet: 2600,
+        frequency: "Bi-weekly",
+        add_ons: "Inside oven, Inside fridge",
+        preferred_contact: "Email",
+        estimated_total: 365,
+        status: "new",
+        consent: true,
+        created_at: h(3)
+      },
+      {
+        id: "demo-q-2",
+        full_name: "Jordan Ellis",
+        email: "jordan.ellis@example.com",
+        phone: "410-555-0126",
+        service_type: "Move-Out Cleaning",
+        property_type: "Apartment",
+        bedrooms: 2,
+        bathrooms: 2,
+        square_feet: 1250,
+        frequency: "One-time",
+        add_ons: "Baseboards, Cabinets",
+        preferred_contact: "Phone",
+        estimated_total: 420,
+        status: "contacted",
+        consent: true,
+        created_at: h(26)
+      }
+    ],
+    bookings: [
+      {
+        id: "demo-b-1",
+        full_name: "Rachel Bennett",
+        email: "rachel.bennett@example.com",
+        phone: "202-555-0183",
+        service_type: "Deep Cleaning",
+        service_date: "2027-01-03",
+        service_time: "09:00 AM",
+        address: "4812 Wisconsin Ave NW, Washington, DC",
+        county: "Washington, DC",
+        frequency: "Bi-weekly",
+        estimated_total: 340,
+        tip_amount: 51,
+        payment_status: "paid",
+        assigned_cleaner: "Nikki Hare",
+        status: "new",
+        created_at: h(2)
+      },
+      {
+        id: "demo-b-2",
+        full_name: "Marcus Vance",
+        email: "marcus.vance@example.com",
+        phone: "301-555-0165",
+        service_type: "Standard Cleaning",
+        service_date: "2027-01-04",
+        service_time: "01:00 PM",
+        address: "7420 Old Georgetown Rd, Bethesda, MD",
+        county: "Montgomery County",
+        frequency: "Weekly",
+        estimated_total: 225,
+        tip_amount: 34,
+        payment_status: "paid",
+        assigned_cleaner: "",
+        status: "contacted",
+        created_at: h(19)
+      },
+      {
+        id: "demo-b-3",
+        full_name: "Tanya Holloway",
+        email: "tanya.holloway@example.com",
+        phone: "410-555-0119",
+        service_type: "Post-Construction",
+        service_date: "2027-01-06",
+        service_time: "10:00 AM",
+        address: "118 West St, Annapolis, MD",
+        county: "Anne Arundel County",
+        frequency: "One-time",
+        estimated_total: 540,
+        tip_amount: 0,
+        payment_status: "unpaid",
+        assigned_cleaner: "Jamilla Abdul-Muhaimin",
+        status: "resolved",
+        created_at: h(48)
+      }
+    ]
+  };
+}
+
 async function initDashboard() {
   if (!document.querySelector("[data-dashboard]")) return;
   if (dashboardRefreshInFlight) return dashboardRefreshInFlight;
 
   dashboardRefreshInFlight = (async () => {
+    if (isLocalDemoPreview()) {
+      currentAdminProfile = { email: "ryann@rscleaningcollective.com", role: "superuser" };
+      dashboardCache = getLocalDemoData();
+      renderAllTables();
+      const all = TABLES.flatMap((table) =>
+        dashboardCache[table].map((row) => ({ table, ...row }))
+      );
+      renderActivity(all);
+      renderAnalytics();
+      updateCounts();
+      updateSignedInLabel();
+      return;
+    }
+
     if (!(await assertAdminSession())) {
       clearAdminSession();
       window.location.href = "/admin-login";
@@ -1492,6 +1765,7 @@ async function initDashboard() {
       );
       dashboardCache = Object.fromEntries(entries);
 
+      await loadTeamMembers();
       renderAllTables();
       loadEmailHealth();
 
@@ -1537,6 +1811,55 @@ document.addEventListener("click", async (event) => {
     if (record) {
       const expanded = !record.classList.contains("is-expanded");
       setRecordExpanded(record, expanded);
+    }
+    return;
+  }
+
+  const assignBtn = event.target.closest("[data-assign-cleaner-btn]");
+  if (assignBtn) {
+    event.preventDefault();
+    const bookingId = assignBtn.dataset.id;
+    const scope = assignBtn.closest("[data-assign-box]") || document;
+    const select = scope.querySelector(`[data-assign-cleaner-select='${bookingId}']`);
+    const cleanerName = String(select?.value || "").trim();
+    const cleanerEmail = String(scope.querySelector("[data-assign-email]")?.value || "").trim();
+    const cleanerPhone = String(scope.querySelector("[data-assign-phone]")?.value || "").trim();
+    if (cleanerName && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanerEmail) || cleanerPhone.replace(/\D/g, "").length < 10)) {
+      showAdminToast("Enter their email and phone number before assigning.");
+      return;
+    }
+    assignBtn.disabled = true;
+    try {
+      const cfg = window.CLEANCO_CONFIG || {};
+      const token = safeGet("cleanco_admin_token") || "";
+      const apiKey = cfg.supabaseFunctionKey || cfg.supabaseAnonKey || "";
+      const res = await fetch(`${cfg.supabaseUrl}/functions/v1/assign-booking-cleaner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: apiKey,
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          booking_id: bookingId,
+          cleaner_name: cleanerName,
+          cleaner_email: cleanerEmail,
+          cleaner_phone: cleanerPhone
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not assign cleaner");
+      const msg = cleanerName
+        ? data.notified
+          ? `Assigned to ${cleanerName} and emailed job details.`
+          : `Assigned to ${cleanerName}.${data.note ? ` ${data.note}` : ""}`
+        : "Cleaner unassigned.";
+      showAdminToast(msg, "success");
+      await initDashboard();
+    } catch (error) {
+      console.error(error);
+      showAdminToast(error.message || "Could not assign cleaner.");
+      assignBtn.disabled = false;
     }
     return;
   }
@@ -1627,8 +1950,16 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  const picker = event.target.closest("[data-assign-cleaner-select]");
+  if (picker) {
+    const box = picker.closest("[data-assign-box]");
+    const member = teamMembers[picker.value] || {};
+    box.querySelector("[data-assign-email]").value = member.email || "";
+    box.querySelector("[data-assign-phone]").value = member.phone || "";
+    return;
+  }
   const filter = event.target.closest(
-    "[data-admin-status-filter], [data-admin-frequency-filter], [data-admin-payment-filter], [data-admin-source-filter]"
+    "[data-admin-status-filter], [data-admin-frequency-filter], [data-admin-payment-filter], [data-admin-source-filter], [data-admin-cleaner-filter]"
   );
   if (!filter) return;
   const toolbar = filter.closest("[data-admin-toolbar]");
@@ -1732,11 +2063,28 @@ function initKpiNavigation() {
   });
 }
 
+function initMobileDrawer() {
+  const toggleBtn = document.querySelector("[data-admin-menu-toggle]");
+  const closeBtn = document.querySelector("[data-admin-menu-close]");
+  const backdrop = document.querySelector("[data-admin-drawer-backdrop]");
+  const setOpen = (open) => {
+    document.body.classList.toggle("is-drawer-open", open);
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(open));
+  };
+  toggleBtn?.addEventListener("click", () => setOpen(!document.body.classList.contains("is-drawer-open")));
+  closeBtn?.addEventListener("click", () => setOpen(false));
+  backdrop?.addEventListener("click", () => setOpen(false));
+  document.querySelectorAll("[data-view-target]").forEach((item) => {
+    item.addEventListener("click", () => setOpen(false));
+  });
+}
+
 function initAdminNavigation() {
   document.querySelectorAll("[data-view-target]").forEach((item) => {
     item.addEventListener("click", (event) => {
       event.preventDefault();
       switchView(item.getAttribute("data-view-target"));
+      item.blur();
     });
   });
 }
@@ -1763,6 +2111,46 @@ async function openInvoiceForBooking(bookingId) {
   }
 }
 
+function closeAllQuickMenus(except = null) {
+  document.querySelectorAll("[data-quick-menu].is-open").forEach((wrap) => {
+    if (wrap === except) return;
+    wrap.classList.remove("is-open");
+    const btn = wrap.querySelector("[data-kebab-toggle]");
+    const menu = wrap.querySelector(".admin-kebab-menu");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (menu) menu.hidden = true;
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const kebabBtn = event.target.closest("[data-kebab-toggle]");
+  if (kebabBtn) {
+    event.preventDefault();
+    event.stopPropagation();
+    const wrap = kebabBtn.closest("[data-quick-menu]");
+    const menu = wrap?.querySelector(".admin-kebab-menu");
+    if (!wrap || !menu) return;
+    const opening = !wrap.classList.contains("is-open");
+    closeAllQuickMenus(opening ? wrap : null);
+    wrap.classList.toggle("is-open", opening);
+    kebabBtn.setAttribute("aria-expanded", String(opening));
+    menu.hidden = !opening;
+    return;
+  }
+
+  if (event.target.closest("[data-kebab-stay]")) {
+    return;
+  }
+
+  if (!event.target.closest("[data-quick-menu]")) {
+    closeAllQuickMenus();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeAllQuickMenus();
+});
+
 document.addEventListener("click", (event) => {
   const copyBtn = event.target.closest("[data-booking-copy-link]");
   if (copyBtn) {
@@ -1788,6 +2176,7 @@ initDashboard().finally(() => {
   startAdminLeadPolling();
 });
 document.addEventListener("DOMContentLoaded", () => {
+  initMobileDrawer();
   initAdminNavigation();
   initKpiNavigation();
   initSettingsHandlers();

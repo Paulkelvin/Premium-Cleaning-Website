@@ -14140,3 +14140,130 @@ html {
   border: 0; background: transparent; color: #64748b; border-radius: 8px; cursor: pointer;
 }
 .password-toggle:hover, .password-toggle:focus-visible { color: #0f172a; background: rgba(15, 23, 42, 0.06); outline: none; }
+
+/* Tip selector on the payment page */
+.pay-summary-box,
+.pay-total-bar {
+  margin: 18px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #f6f9fe;
+  border: 1px solid #dce6f5;
+  display: grid;
+  gap: 8px;
+}
+
+.pay-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.pay-summary-row strong {
+  color: #0b1e3d;
+  font-weight: 700;
+}
+
+.pay-summary-row--grand {
+  padding-top: 8px;
+  border-top: 1px solid #dce6f5;
+  font-size: 1.08rem;
+  color: #0b1e3d;
+}
+
+.pay-summary-row--grand strong {
+  color: #0f4fcf;
+  font-size: 1.2rem;
+}
+
+.tip-selector {
+  margin: 20px 0 24px;
+}
+
+.tip-selector--compact {
+  margin: 14px 0 18px;
+}
+
+.tip-selector-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b1e3d;
+  margin-bottom: 10px;
+}
+
+.tip-optional {
+  font-weight: 400;
+  color: #475569;
+}
+
+.tip-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tip-pill {
+  flex: 1 1 92px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  border: 1.5px solid #c5d6ee;
+  background: #ffffff;
+  color: #0b1e3d;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tip-pill small {
+  font-weight: 500;
+  opacity: 0.82;
+  margin-left: 3px;
+}
+
+.tip-pill:hover {
+  border-color: #0f4fcf;
+  color: #0f4fcf;
+  background: #f6f9fe;
+}
+
+.tip-pill.is-active {
+  background: #0f4fcf;
+  border-color: #0f4fcf;
+  color: #ffffff;
+  box-shadow: 0 10px 26px -6px rgba(15, 79, 207, 0.42);
+}
+
+.tip-custom-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  max-width: 260px;
+}
+
+.tip-custom-prefix {
+  position: absolute;
+  left: 14px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.tip-custom-wrap input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px 10px 28px;
+  border-radius: 12px;
+  border: 1.5px solid #c5d6ee;
+  font-size: 0.95rem;
+  color: #0b1e3d;
+  background: #ffffff;
+}
+.tip-custom-wrap[hidden], .pay-summary-box[hidden], .pay-total-bar[hidden] { display: none; }
+.pay-summary-box, .pay-total-bar { width: 100%; box-sizing: border-box; }
+.pay-summary-row { gap: 16px; }

@@ -22,6 +22,20 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
+function tipLinks(booking: Record<string, unknown>, payUrl: string) {
+  const total = Number(booking.estimated_total || 0);
+  const options: Array<[string, string]> = [
+    ["15", `15% ($${(total * 0.15).toFixed(2)})`],
+    ["20", `20% ($${(total * 0.2).toFixed(2)})`],
+    ["custom", "Custom amount"],
+  ];
+  return options
+    .map(([tip, label]) =>
+      `<a href="${escapeHtml(`${payUrl}&tip=${tip}`)}" style="display:inline-block;margin:0 8px 8px 0;padding:10px 14px;border:1px solid #0f4fcf;border-radius:10px;color:#0f4fcf;text-decoration:none;font-weight:600;">${label}</a>`
+    )
+    .join("");
+}
+
 function buildInvoiceEmail(booking: Record<string, unknown>, checkoutUrl: string) {
   const name = escapeHtml(String(booking.full_name || "there"));
   const service = escapeHtml(String(booking.service_type || "Cleaning service"));
@@ -44,6 +58,8 @@ function buildInvoiceEmail(booking: Record<string, unknown>, checkoutUrl: string
     <p style="margin:20px 0 8px;font-size:28px;font-weight:700;color:#0f4fcf;">$${total}</p>
     <p style="margin:0 0 24px;color:#64748b;font-size:14px;">Secure payment powered by Square.</p>
     <a href="${escapeHtml(checkoutUrl)}" style="display:inline-block;background:#0f4fcf;color:#fff;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:600;">Pay now</a>
+    <p style="margin:24px 0 8px;font-weight:600;">Add a tip for your cleaning team (optional)</p>
+    <p style="margin:0;">${tipLinks(booking, checkoutUrl)}</p>
     <p style="margin:24px 0 0;font-size:13px;color:#64748b;line-height:1.5;">If the button does not work, copy this link:<br><a href="${escapeHtml(checkoutUrl)}">${escapeHtml(checkoutUrl)}</a></p>
     <p style="margin:24px 0 0;font-size:13px;color:#64748b;">Questions? Reply to this email or call us at 202-262-6379.</p>
   </div>
@@ -96,7 +112,8 @@ Deno.serve(async (req) => {
     }
 
     const subject = `RS Cleaning Collective — Invoice ($${Number(booking.estimated_total).toFixed(2)})`;
-    const html = buildInvoiceEmail(booking, String(booking.square_checkout_url));
+    const payPageUrl = `https://www.rscleaningcollective.com/pay-booking?booking=${encodeURIComponent(bookingId)}`;
+    const html = buildInvoiceEmail(booking, payPageUrl);
 
     await sendGmailEmail({
       to: String(booking.email),

@@ -1274,6 +1274,7 @@ function applyContactOverrides() {
   if (phone) {
     const telHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
     document.querySelectorAll("a[href^='tel:']").forEach((node) => {
+      if (node.closest("[data-dashboard]")) return; // customers' own contact links
       node.textContent = phone;
       node.setAttribute("href", telHref);
     });
@@ -1282,6 +1283,7 @@ function applyContactOverrides() {
   if (email) {
     const mailto = email.includes("@") ? `mailto:${email}` : email;
     document.querySelectorAll("a[href^='mailto:']").forEach((node) => {
+      if (node.closest("[data-dashboard]")) return; // customers' own contact links
       node.textContent = email;
       node.setAttribute("href", mailto);
     });
